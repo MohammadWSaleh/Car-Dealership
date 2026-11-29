@@ -51,8 +51,8 @@ export default function Console() {
   const groups = GROUPS.map(([g, keys]) => [g, items.filter((n) => keys.includes(n.key))]).filter(([, list]) => list.length);
   return (
     <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
-      <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-        <div className="rounded-2xl bg-night-900 p-3 text-white shadow-pop ring-1 ring-white/5">
+      <aside className="min-w-0 lg:sticky lg:top-[89px] lg:self-start">
+        <div className="rounded-md bg-[#252728] p-3 text-white">
           <div className="mb-3 flex items-center gap-3 rounded-xl bg-white/5 p-3"><span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-400/20 text-sm font-bold text-sky-200 ring-1 ring-sky-300/30">{initials(user.name)}</span><div className="min-w-0"><div className="truncate text-sm font-semibold">{user.name}</div><div className="truncate text-xs text-slate-400">{t(`role.${user.role}`)}</div></div></div>
           <nav className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:gap-0 lg:overflow-visible lg:pb-0" aria-label="Staff">
             {groups.map(([g, list], gi) => <div key={g} className="flex gap-1 lg:block">

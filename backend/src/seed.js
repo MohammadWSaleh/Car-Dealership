@@ -26,6 +26,11 @@ const TRIMS = [
   ['MG', 'ZS EV', 'Comfort', 'suv', 'electric', 29500, 320, 51.0, null, 17.5, { engine: 'Electric motor', power_hp: 174, transmission: 'Single speed', drivetrain: 'FWD', seats: 5, trunk_l: 470, warranty_years: 5 }, 'The most accessible way into electric driving.', 'أسهل طريق لبدء القيادة الكهربائية.'],
   ['Volkswagen', 'ID.4', 'Pro', 'suv', 'electric', 43500, 520, 77.0, null, 16.5, { engine: 'Electric motor', power_hp: 204, transmission: 'Single speed', drivetrain: 'RWD', seats: 5, trunk_l: 543, warranty_years: 4 }, 'Practical, spacious and quiet electric SUV.', 'سيارة كهربائية عملية وواسعة وهادئة.'],
   ['Mercedes-Benz', 'C-Class', 'C 200', 'sedan', 'petrol', 52900, null, null, 6.9, null, { engine: '1.5 L mild hybrid petrol', power_hp: 204, transmission: '9G-Tronic', drivetrain: 'RWD', seats: 5, trunk_l: 455, warranty_years: 3 }, 'Executive comfort and technology in a compact sedan.', 'راحة وتقنية فاخرة في سيدان مدمجة.'],
+  ['BYD', 'Dolphin', 'Comfort', 'hatchback', 'electric', 29900, 427, 60.4, null, 14.2, { engine: 'Electric motor', power_hp: 204, transmission: 'Single speed', drivetrain: 'FWD', seats: 5, trunk_l: 345, warranty_years: 6 }, 'A compact electric hatchback that is easy to park and cheap to run.', 'هاتشباك كهربائية صغيرة سهلة الركن وقليلة الكلفة.'],
+  ['BYD', 'Han', 'Luxury', 'sedan', 'electric', 58900, 521, 85.4, null, 16.5, { engine: 'Dual electric motors', power_hp: 517, transmission: 'Single speed', drivetrain: 'AWD', seats: 5, trunk_l: 410, warranty_years: 6 }, 'A flagship electric sedan with a quiet, spacious cabin.', 'سيدان كهربائية رائدة بمقصورة هادئة وواسعة.'],
+  ['BYD', 'Tang', 'Premium 7-seat', 'suv', 'electric', 62900, 400, 108.8, null, 22.0, { engine: 'Dual electric motors', power_hp: 517, transmission: 'Single speed', drivetrain: 'AWD', seats: 7, trunk_l: 235, warranty_years: 6 }, 'A seven-seat electric SUV for the whole family.', 'سيارة دفع رباعي كهربائية بسبعة مقاعد للعائلة كلها.'],
+  ['BYD', 'Seal', 'Performance', 'sedan', 'electric', 48900, 520, 82.5, null, 16.0, { engine: 'Dual electric motors', power_hp: 530, transmission: 'Single speed', drivetrain: 'AWD', seats: 5, trunk_l: 400, warranty_years: 6 }, 'The all-wheel-drive Seal with quick, smooth acceleration.', 'سيل بدفع رباعي وتسارع سريع وسلس.'],
+  ['BYD', 'Atto 3', 'Design', 'suv', 'electric', 37900, 420, 60.5, null, 15.5, { engine: 'Electric motor', power_hp: 204, transmission: 'Single speed', drivetrain: 'FWD', seats: 5, trunk_l: 440, warranty_years: 6 }, 'The Atto 3 with a panoramic roof and extra comfort features.', 'أتّو 3 بسقف بانورامي وتجهيزات راحة إضافية.'],
 ];
 const ACCESSORIES = [['Floor mats set', 'طقم دعسات', 120], ['Roof rails', 'قضبان سقف', 250], ['Window tint', 'تظليل زجاج', 300], ['Dash camera', 'كاميرا أمامية', 180],
   ['Home EV wall charger (7 kW)', 'شاحن منزلي للسيارة الكهربائية (7 كيلوواط)', 750], ['Tow bar', 'سحب قطر', 400], ['Premium audio upgrade', 'تحسين نظام الصوت', 650], ['Ceramic paint protection', 'حماية سيراميك للطلاء', 450]];
@@ -64,7 +69,7 @@ function seedBase(ctx) {
   const keys = Object.keys(trimIds);
   keys.forEach((k, i) => {
     insCar.run(vin(), trimIds[k], 'White', 'in_stock', null, ago(200), 1);
-    const stock = [4, 3, 3, 2, 3, 2, 2, 3, 1, 5, 3, 2, 1, 2, 1][i];
+    const stock = [4, 3, 3, 2, 3, 2, 2, 3, 1, 5, 3, 2, 1, 2, 1, 4, 3, 3, 2, 3][i];
     for (let s = 0; s < stock; s++) insCar.run(vin(), trimIds[k], COLORS[(i + s) % COLORS.length], 'in_stock', null, ago(s === 0 && i % 5 === 0 ? 120 : 3 + s * 9 + i), 0);
     if ([1, 6, 8, 11].includes(i)) insCar.run(vin(), trimIds[k], COLORS[(i + 2) % COLORS.length], 'in_transit', ymd(10 + i), null, 0);
     if ([12, 13].includes(i)) insCar.run(vin(), trimIds[k], 'Blue', 'in_transit', ymd(25 + i), null, 0);
@@ -190,9 +195,12 @@ async function seedScenarios({ app, ctx }, base) {
 async function seed({ app, ctx }) {
   const base = seedBase(ctx);
   await seedScenarios({ app, ctx }, base);
+  hideNonBydCars(ctx.db);
   ctx.jobs.stockAlerts();
   console.log(`Demo data ready. Staff and customer accounts use the password ${PASSWORD}`);
 }
+// The storefront sells BYD only. Other brands stay in the database (past sales, trade-in and EV comparisons) but are hidden from customers.
+function hideNonBydCars(db) { db.prepare("UPDATE trims SET active = 0 WHERE brand <> 'BYD'").run(); }
 module.exports = { seed, seedBase, PASSWORD, COLORS };
 
 if (require.main === module) {

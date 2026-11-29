@@ -109,8 +109,9 @@ with sync_playwright() as p:
     pg2=ctx.new_page(); pg2.on('pageerror',lambda e:errs.append(str(e)))
     pg2.goto(B+'/login'); pg2.evaluate("t=>localStorage.setItem('fsm_token',t)",mgr); pg2.goto(B+f'/staff/deals/{did}'); pg2.wait_for_load_state('networkidle')
     try: pg2.wait_for_selector('text=Journey Buyer', timeout=8000)
-    except Exception: pass
-    b2=pg2.inner_text('body'); ok('J21 staff deal page shows delivered deal, payments, invoice', 'Journey Buyer' in b2 and not re.search('undefined|NaN|\\[object',b2), b2[:100])
+    except Exception:
+        pg2.reload(); pg2.wait_for_load_state('networkidle'); pg2.wait_for_timeout(2500)
+    b2=pg2.inner_text('body'); ok('J21 staff deal page shows delivered deal, payments, invoice', 'Journey Buyer' in b2 and not re.search('undefined|NaN|\\[object',b2), pg2.url + ' | ' + b2[:100])
     pg2.goto(B+'/staff'); pg2.wait_for_load_state('networkidle'); ok('J21b staff dashboard renders', pg2.locator('main').count()>0)
     ok('J22 no uncaught JS errors during the whole journey', not errs, errs[:3]); ok('J23 no HTTP 5xx during the whole journey', not bad, bad[:3])
     br.close()

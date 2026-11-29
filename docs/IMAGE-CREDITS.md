@@ -21,3 +21,9 @@ Photos in `frontend/public/cars/` come from Wikimedia Commons under free licence
 
 ## Home hero (hero-car.webp)
 Cut-out of the Hyundai Ioniq 5 photo used in the catalogue (see Ioniq 5 entry above), background removed and window glass flattened to a neutral dark tone so no reflections remain. Original licence and author terms apply (Wikimedia Commons).
+
+## BYD model photos (storefront slides and model pages)
+Cut out from Wikimedia Commons photographs (licence CC BY-SA 4.0) and placed on a generated dark studio background; number plates are painted blank. Files: `frontend/public/slides/{atto3,seal,dolphin,tang,han}.jpg` and `frontend/public/cars/byd-*.jpg`. Author names and source pages are listed in the Wikimedia file pages for each model photo; the derived images are shared under the same CC BY-SA 4.0 licence.
+
+## Supplied model photos (slides and Models menu)
+Home/model-page backgrounds for Atto 3, Tang, Han and Dolphin and the white-background Models-menu pictures for the same four models were supplied by the project owner (generated images). The Seal photos (front slide and white side view) were supplied the same way.

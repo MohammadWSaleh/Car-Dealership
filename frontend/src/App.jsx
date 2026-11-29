@@ -11,6 +11,7 @@ import { Login, Register } from './pages/Auth.jsx';
 import TestDriveManage from './pages/TestDriveManage.jsx';
 import Refer from './pages/Refer.jsx';
 import TradeIn from './pages/TradeIn.jsx';
+import { About, Contact, FindStore, Support } from './pages/Info.jsx';
 const loadAccount = () => import('./pages/Account.jsx'); const loadConsole = () => import('./staff/Console.jsx');
 const Account = lazy(loadAccount);
 const Console = lazy(loadConsole);
@@ -32,6 +33,10 @@ export default function App() {
         <Route path="ev-check" element={<EVCheck />} />
         <Route path="trade-in" element={<TradeIn />} />
         <Route path="test-drive/manage" element={<TestDriveManage />} />
+        <Route path="about" element={<About />} />
+        <Route path="contact" element={<Contact />} />
+        <Route path="support" element={<Support />} />
+        <Route path="find-store" element={<FindStore />} />
         <Route path="refer/:code" element={<Refer />} />
         <Route path="account/*" element={<Lazy><Account /></Lazy>} />
         <Route path="staff/*" element={<Lazy><Console /></Lazy>} />

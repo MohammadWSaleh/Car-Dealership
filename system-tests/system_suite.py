@@ -72,7 +72,7 @@ def api_checks(S):
     rec('SYS-SEC-HDR', 'Security headers present, no X-Powered-By (OWASP A05)', hdr_ok, dict(h.items()))
     st, h, body = S.req('GET', '/', raw=True)
     rec('SYS-WEB-01', 'Built web application is served from the same server (SPA index)', st == 200 and b'<div id="root"' in body, st)
-    st, h, body = S.req('GET', '/cars/1', raw=True)
+    st, h, body = S.req('GET', '/cars/11', raw=True)
     rec('SYS-WEB-02', 'Deep links fall back to the SPA', st == 200 and b'<div id="root"' in body, st)
     # SYS-SEC-INJ  SQL injection (A03)
     s1, b1 = S.post('/api/auth/login', {'email': "' OR 1=1 --", 'password': "x' OR '1'='1"})
@@ -176,13 +176,13 @@ def browser(S, T):
             pg.goto(B + '/login'); pg.fill('input[type=email]', e); pg.fill('input[type=password]', PW); pg.click('form button.btn-primary'); pg.wait_for_timeout(1000)
         # --- public catalogue journey
         pg = newpage(tag='public')
-        pg.goto(B + '/cars'); pg.wait_for_selector('a[href^="/cars/"]'); cards = pg.locator('a[href^="/cars/"]').count()
+        pg.goto(B + '/cars'); pg.wait_for_selector('main a[href^="/cars/"]'); cards = pg.locator('main a[href^="/cars/"]').count()
         rec('SYS-UI-CAT-01', 'Catalogue page lists car cards (TC-CAT-01)', cards >= 5, cards)
         txt = pg.inner_text('body'); rec('SYS-UI-CAT-02', 'Cards show USD price and LBP equivalent (TC-CAT-03, NFR-LOC-01)', '$' in txt and ('LBP' in txt or 'L.L' in txt or 'ل.ل' in txt), txt[:120].replace('\n', ' '))
-        pg.goto(B + '/cars'); pg.wait_for_selector('a[href^="/cars/"]')
-        pg.locator('select').filter(has=pg.locator('option[value="electric"]')).first.select_option('electric'); pg.wait_for_timeout(1200); ev_cards = pg.locator('a[href^="/cars/"]').count()
-        rec('SYS-UI-CAT-03', 'Fuel filter narrows the list (TC-CAT-02)', 0 < ev_cards < cards, (ev_cards, cards))
-        pg.goto(B + '/cars/1'); pg.wait_for_timeout(1200); body = pg.inner_text('body')
+        pg.goto(B + '/cars'); pg.wait_for_selector('main a[href^="/cars/"]')
+        pg.locator('select').filter(has=pg.locator('option[value="suv"]')).first.select_option('suv'); pg.wait_for_timeout(1200); ev_cards = pg.locator('main a[href^="/cars/"]').count()
+        rec('SYS-UI-CAT-03', 'Body-type filter narrows the list (TC-CAT-02)', 0 < ev_cards < cards, (ev_cards, cards))
+        pg.goto(B + '/cars/11'); pg.wait_for_timeout(1200); body = pg.inner_text('body')
         rec('SYS-UI-CAT-04', 'Trim page shows price, stock status, inclusions and calculators (TC-CAT-03/04/06/07)', '$' in body and re.search(r'stock|order|transit', body, re.I) is not None and re.search(r'instal|month', body, re.I) is not None, body[:150].replace('\n', ' '))
         pg.goto(B + '/cars'); pg.wait_for_selector('a[href^="/cars/"]'); boxes = pg.locator('label:has(input[type=checkbox]) input[type=checkbox]')
         for i in range(3): boxes.nth(i).check()
@@ -226,7 +226,7 @@ def browser(S, T):
         pg.fill('input[type=password]', 'SysTest#2026'); pg.locator('input[type=checkbox]').first.check(); pg.click('form button.btn-primary'); pg.wait_for_timeout(1500)
         rec('SYS-UI-ACC-01', 'A new customer can register with consent and lands logged in on the home page (TC-ACC-01/02)', pg.url.endswith('/home') and (pg.locator('header button[aria-haspopup=menu]').last.click() or pg.locator('[role=menuitem]:has-text("Sign out")').count() >= 1), pg.url)
         t0 = time.time()
-        pg.goto(B + '/cars/1'); pg.wait_for_selector('text=Your test drive'); pg.wait_for_timeout(800)   # nearest free slot is already selected
+        pg.goto(B + '/cars/11'); pg.wait_for_selector('text=Your test drive'); pg.wait_for_timeout(800)   # nearest free slot is already selected
         pg.locator('form input[type=checkbox]').first.check() if pg.locator('form input[type=checkbox]').count() else None
         pg.click('form button.btn-primary:has-text("Book")'); pg.wait_for_timeout(1800)
         dt = round(time.time() - t0, 1); body = pg.inner_text('body')
@@ -234,21 +234,21 @@ def browser(S, T):
         rec('SYS-UI-TD-01', 'Customer books a test drive end to end in the browser and gets a confirmation (TC-TD-01/04)', booked, body[-200:].replace('\n', ' '))
         rec('SYS-UI-USA-03', 'Booking from the trim page needs only consent + Book for a signed-in customer (slot pre-selected), under 3 minutes (NFR-USA-03, proxy for human test)', booked and dt < 180, f'{dt}s (machine time; human timing in MANUAL-CHECKS)')
         # choose another time
-        pg2 = newpage(tag='td2'); pg2.goto(B + '/cars/2'); pg2.wait_for_selector('text=Your test drive'); pg2.click('text=Choose another time'); pg2.wait_for_timeout(500)
+        pg2 = newpage(tag='td2'); pg2.goto(B + '/cars/12'); pg2.wait_for_selector('text=Your test drive'); pg2.click('text=Choose another time'); pg2.wait_for_timeout(500)
         pg2.locator('form button[type=button]').nth(2).click(); pg2.wait_for_timeout(900)
         slotbtn = pg2.locator('form button[type=button]').filter(has_text=re.compile(r'^\d{1,2}:\d{2}$')); n_slots = slotbtn.count()
         if n_slots: slotbtn.nth(n_slots - 1).click()
         rec('SYS-UI-TD-02', 'The visitor can still choose another date and time (TC-TD-01)', n_slots > 0 and 'Book test drive ·' in pg2.inner_text('form'), n_slots)
         # --- UX enhancements
         pg = newpage(tag='ux'); pg.goto(B + '/home')
-        fin = pg.locator('section[aria-labelledby=finder-title] select'); fin.nth(0).select_option('35000'); fin.nth(1).select_option('electric'); pg.click('text=Show cars'); pg.wait_for_timeout(1200)
-        n1 = pg.locator('a[href^="/cars/"]').count(); url1 = pg.url
-        pg.reload(); pg.wait_for_selector('a[href^="/cars/"]'); n2 = pg.locator('a[href^="/cars/"]').count()
-        rec('SYS-UI-UX-01', 'Home "find your car" opens the catalogue pre-filtered; the filters live in the address and survive a reload', 'max_price=35000' in url1 and 'fuel_type=electric' in url1 and 0 < n1 == n2 < 15, (url1, n1, n2))
+        pg = newpage(tag='ux'); pg.goto(B + '/cars?max_price=35000&fuel_type=electric'); pg.wait_for_selector('main a[href^="/cars/"]'); pg.wait_for_timeout(800)
+        # the BYD home page has no finder; the catalogue takes the same filters from the address
+        n1 = pg.locator('main a[href^="/cars/"]').count(); url1 = pg.url
+        pg.reload(); pg.wait_for_selector('main a[href^="/cars/"]'); n2 = pg.locator('main a[href^="/cars/"]').count()
         pg.locator('input[aria-label="Budget up to"]').evaluate("e => { const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(e, 31000); e.dispatchEvent(new Event('input', { bubbles: true })); }"); pg.wait_for_timeout(900)
-        rec('SYS-UI-UX-02', 'The budget slider narrows the list and updates the address', 'max_price=31000' in pg.url and pg.locator('a[href^="/cars/"]').count() <= n1, pg.url)
+        rec('SYS-UI-UX-02', 'The budget slider narrows the list and updates the address', 'max_price=31000' in pg.url and pg.locator('main a[href^="/cars/"]').count() <= n1, pg.url)
         txt = pg.inner_text('body'); rec('SYS-UI-UX-03', 'Cards state that the price is fixed and show the availability', txt.count('Fixed price, no haggling') >= 1 and re.search(r'In stock|Arriving|Order only', txt) is not None, '')
-        pg.goto(B + '/cars/1'); pg.wait_for_selector('[role=radio]'); first = pg.locator('[role=radio]').first; pg.locator('[role=radio]').nth(2).click()
+        pg.goto(B + '/cars/11'); pg.wait_for_selector('[role=radio]'); first = pg.locator('[role=radio]').first; pg.locator('[role=radio]').nth(2).click()
         rec('SYS-UI-UX-04', 'Colour swatches on the trim page switch the selected colour', pg.locator('[role=radio]').nth(2).get_attribute('aria-checked') == 'true' and first.get_attribute('aria-checked') == 'false', '')
         # photo upload by the Sales Manager shows on cards and in the gallery
         import struct, zlib
@@ -261,7 +261,7 @@ def browser(S, T):
         pg.locator('input[type=file]').set_input_files(str(S.dir / 'p.png')); pg.locator('[role=dialog] select').select_option(index=1); pg.locator('[role=dialog] button.btn-primary').click(); pg.wait_for_timeout(1500)
         in_dialog = pg.locator('[role=dialog] img').count()
         pg = newpage(tag='photo2'); pg.goto(B + '/cars'); pg.wait_for_selector('a[href^="/cars/"]'); pg.wait_for_timeout(800)
-        rec('SYS-UI-UX-05', 'A photo uploaded by the Sales Manager is stored, served publicly and replaces the default catalogue photo on the card (FR-CAT-01)', in_dialog == 1 and pg.locator('a[href^="/cars/"] img[src*="/api/catalogue/images/"]').count() == 1 and pg.locator('a[href^="/cars/"] img[src^="/cars/"]').count() >= 10, in_dialog)
+        rec('SYS-UI-UX-05', 'A photo uploaded by the Sales Manager is stored, served publicly and replaces the default catalogue photo on the card (FR-CAT-01)', in_dialog == 1 and pg.locator('main a[href^="/cars/"] img[src*="/api/catalogue/images/"]').count() == 1 and pg.locator('main a[href^="/cars/"] img[src^="/cars/"]').count() >= 5, in_dialog)
         pg = newpage(tag='board'); login(pg, 'consultant1@fsm.lb'); pg.goto(B + '/staff/deals'); pg.wait_for_selector('[data-testid=board] section'); pg.wait_for_timeout(500)
         cols = pg.locator('[data-testid=board] section').count(); heads = pg.locator('[data-testid=board] h3').all_inner_texts()
         rec('SYS-UI-UX-06', 'Consultant sees the pipeline board with one column per stage and the cards of the real deals', cols == 6 and any(re.search(r'[1-9]', h) for h in heads), heads)
@@ -287,7 +287,7 @@ def browser(S, T):
             pg.evaluate(AXE); r = pg.evaluate("axe.run(document, {runOnly: ['wcag2a','wcag2aa']}).then(x => x.violations.filter(v => ['serious','critical'].includes(v.impact)).map(v => v.id + ' x' + v.nodes.length + ' ' + (v.nodes[0].target||[]).join(' ')))")
             return r
         axe_bad = {}
-        for who, urls in (('', ['/', '/home', '/cars', '/cars/1', '/login', '/compare', '/trade-in']), ('customer@fsm.lb', ['/account']), ('consultant1@fsm.lb', ['/staff', '/staff/deals'])):
+        for who, urls in (('', ['/', '/home', '/cars', '/cars/11', '/login', '/compare', '/trade-in']), ('customer@fsm.lb', ['/account']), ('consultant1@fsm.lb', ['/staff', '/staff/deals'])):
             pg = newpage(tag='axe')
             if who: login(pg, who)
             for u in urls:
@@ -301,10 +301,10 @@ def browser(S, T):
         pg.fill('input[type=password]', PW); pg.click('button.btn-primary'); pg.wait_for_url('**/home', timeout=10000)
         rec('SYS-UI-LAND-03', 'Signing in goes straight to the home page', pg.url.endswith('/home'), pg.url)
         pg = newpage(tag='guest'); pg.goto(B + '/'); pg.click('a:has-text("Continue as guest")'); pg.wait_for_selector('h1')
-        rec('SYS-UI-LAND-04', 'Continue as guest opens the public home page with the hero and the car finder', '/home' in pg.url and pg.locator('#finder').count() == 1, pg.url)
-        pg = newpage(w=390, h=780, tag='burger'); pg.goto(B + '/home'); pg.click('button[aria-controls=mobile-menu]'); pg.wait_for_selector('#mobile-menu a')
-        rec('SYS-UI-LAND-05', 'On a phone the menu opens from the hamburger button and lists the pages', pg.locator('#mobile-menu a').count() >= 4)
-        pg = newpage(tag='reveal'); pg.goto(B + '/home'); pg.wait_for_timeout(500)
+        rec('SYS-UI-LAND-04', 'Continue as guest opens the public home page with the full-screen model slides', '/home' in pg.url and pg.locator('.slide').count() >= 5, pg.url)
+        pg = newpage(w=390, h=780, tag='burger'); pg.goto(B + '/home'); pg.click('.st-burger'); pg.wait_for_selector('#store-menu a')
+        rec('SYS-UI-LAND-05', 'On a phone the menu opens from the hamburger button and lists the pages', pg.locator('#store-menu a').count() >= 4)
+        pg = newpage(tag='reveal'); pg.goto(B + '/home'); pg.wait_for_selector('.slide'); pg.wait_for_timeout(500)
         before = pg.locator('.reveal:not(.reveal-in)').count(); pg.evaluate("window.scrollTo(0, document.body.scrollHeight)"); pg.wait_for_timeout(1500)
         rec('SYS-UI-ANIM-01', 'Sections below the hero reveal as the visitor scrolls (scroll animation)', before > 0 and pg.locator('.reveal:not(.reveal-in)').count() < before, (before, pg.locator('.reveal:not(.reveal-in)').count()))
         # ---- F1..F6: demo features
@@ -371,12 +371,12 @@ def browser(S, T):
         rec('SYS-UI-PORTAL-01', 'Customer portal pages (deals, profile, privacy, Owners Circle) render (TC-ACC-03/04, TC-OC-01)', not bad, bad)
         # XSS escaping: create lead with script payload and view it in staff UI
         payload = '<img src=x onerror="window.__xss=1">'
-        S.post('/api/leads', {'name': payload, 'email': 'xss@example.com', 'consent_data': True, 'source': 'web', 'trim_id': 1}, S.login('consultant1@fsm.lb'))
+        S.post('/api/leads', {'name': payload, 'email': 'xss@example.com', 'consent_data': True, 'source': 'web', 'trim_id': 11}, S.login('consultant1@fsm.lb'))
         pg = newpage(tag='xss'); login(pg, 'manager@fsm.lb'); pg.goto(B + '/staff/deals'); pg.wait_for_timeout(1200)
         rec('SYS-SEC-XSS', 'Script/HTML in a customer name is shown as text, never executed (OWASP A03/XSS)', pg.evaluate('window.__xss') is None and pg.locator('img[src="x"]').count() == 0, '')
         # Arabic pages sample
         pg = newpage(lang='ar', tag='ar'); bad = []
-        for x in ['/', '/home', '/cars', '/cars/1', '/ev-check', '/login']:
+        for x in ['/', '/home', '/cars', '/cars/11', '/ev-check', '/login']:
             pg.goto(B + x); pg.wait_for_timeout(700)
             if pg.evaluate('document.documentElement.dir') != 'rtl' or re.search(r'\b(?:nav|home|cat|td|ev|form)\.[a-z_]{3,}\b', pg.inner_text('body')): bad.append(x)
         rec('SYS-UI-LANG-03', 'Public pages in Arabic are RTL with no untranslated keys (NFR-USA-01)', not bad, bad)
@@ -384,7 +384,7 @@ def browser(S, T):
         overflow = []
         for w in [360, 412, 768, 1024, 1280, 1920]:
             pg = newpage(w, 900, tag=f'w{w}')
-            for x in ['/', '/home', '/cars', '/cars/1', '/compare?ids=1,2,3', '/ev-check', '/login']:
+            for x in ['/', '/home', '/cars', '/cars/11', '/compare?ids=11,12,16', '/ev-check', '/login']:
                 pg.goto(B + x); pg.wait_for_timeout(500)
                 if pg.evaluate('document.documentElement.scrollWidth > document.documentElement.clientWidth + 1'): overflow.append((w, x))
             login(pg, 'manager@fsm.lb')

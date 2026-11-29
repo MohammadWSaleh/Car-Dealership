@@ -11,7 +11,7 @@ export function AuthProvider({ children }) {
   useEffect(() => { setUnauthorizedHandler(logout); }, [logout]);
   useEffect(() => {
     if (!getToken()) return;
-    api.get('/auth/me').then((r) => { setUser(r.user); if (r.user.language) i18n.changeLanguage(r.user.language); }).catch(() => setToken(null)).finally(() => setLoading(false));
+    api.get('/auth/me').then((r) => { setUser(r.user); if (r.user.language) i18n.changeLanguage(r.user.language); }).catch((e) => { if (e.status === 401) setToken(null); }).finally(() => setLoading(false));
   }, []);
   const accept = (r) => { setToken(r.token); setUser(r.user); if (r.user.language) i18n.changeLanguage(r.user.language); return r.user; };
   const login = async (email, password) => accept(await api.post('/auth/login', { email, password }));
