@@ -300,3 +300,11 @@ python3 system-tests/system_suite.py     # 68 black-box checks (needs: pip insta
 - Defects fixed: Outbox "To" column read a non-existent field (always "-"); Backups list showed no date or size (API now returns name, created_at, size).
 - Compare page: structured table (photo, price, monthly estimate, fuel, body, availability, specs) and a proper empty state.
 - Result: backend 186, frontend 81, i18n 852/852, system suite 76 (SYS-UI-UX-05 updated for default photos).
+
+
+## Batch 11 - Smooth navigation, hero, header/footer hover (29 Nov 2026)
+- Hero car replaced with a clean cut-out; glass reflections flattened (checked visually, EN/AR layout).
+- Navigation: page-in transition, scroll restoration, hover/focus prefetch of routes and car data, keepPreviousData on catalogue filters, idle chunk prefetch, focus moved to main on route change.
+- Header/footer hover design: nav pill + underline, logo glow, button lift, dropdown accent bar, footer link slide (RTL aware).
+- Bug fixed: delivery slot picker defaulted to a closed day (Sunday) and showed no slots; it now probes the next 7 days and selects the first free one.
+- Results: frontend unit tests 81/81, translations EN=AR, journey scenario 39/39 on a fresh database, admin crawler 161 clicks with no crashes or page errors.

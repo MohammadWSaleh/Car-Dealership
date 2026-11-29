@@ -17,3 +17,7 @@ Photos in `frontend/public/cars/` come from Wikimedia Commons under free licence
 | Toyota Corolla (Hybrid 1.8 and 1.6 Comfort) | `cars/toyota-corolla.jpg` | Matti Blume | CC BY-SA 4.0 | [Toyota Corolla Hybrid Sedan, GIMS 2019, Le Grand-Saconnex (GIMS1338).jpg](https://commons.wikimedia.org/wiki/File:Toyota_Corolla_Hybrid_Sedan,_GIMS_2019,_Le_Grand-Saconnex_(GIMS1338).jpg) |
 | Toyota RAV4 (Hybrid 2.5 and 2.0 Executive) | `cars/toyota-rav4.jpg` | Alexander Migl | CC BY-SA 4.0 | [Toyota RAV4 Hybrid (XA50) DSC 2709.jpg](https://commons.wikimedia.org/wiki/File:Toyota_RAV4_Hybrid_(XA50)_DSC_2709.jpg) |
 | Volkswagen ID.4 (Pro) | `cars/vw-id4.jpg` | Alexander Migl | CC BY-SA 4.0 | [Volkswagen ID.4 1X7A0360.jpg](https://commons.wikimedia.org/wiki/File:Volkswagen_ID.4_1X7A0360.jpg) |
+
+
+## Home hero (hero-car.webp)
+Cut-out of the Hyundai Ioniq 5 photo used in the catalogue (see Ioniq 5 entry above), background removed and window glass flattened to a neutral dark tone so no reflections remain. Original licence and author terms apply (Wikimedia Commons).
