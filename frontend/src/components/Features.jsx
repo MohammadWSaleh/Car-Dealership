@@ -29,7 +29,7 @@ export function LineChart({ labels, series, fmt = usd, step = false, label }) {
 // F2: Lebanon EV savings calculator (fuel and electricity prices come from staff-set settings)
 export function EvSavings({ trim }) {
   const { t } = useTranslation(); const [km, setKm] = useState(40); const [pid, setPid] = useState('');
-  const petrol = useQuery({ queryKey: ['trims', 'petrol'], queryFn: () => api.get('/catalogue/trims?fuel_type=petrol') });
+  const petrol = useQuery({ queryKey: ['trims', 'petrol'], queryFn: () => api.get('/catalogue/trims?fuel_type=petrol&reference=1') });
   const q = useQuery({ queryKey: ['evs', trim.id, km, pid], queryFn: () => api.get(`/catalogue/ev-savings?trim_id=${trim.id}&daily_km=${km}${pid ? `&petrol_trim_id=${pid}` : ''}`), placeholderData: (p) => p, retry: false });
   const x = q.data;
   return (

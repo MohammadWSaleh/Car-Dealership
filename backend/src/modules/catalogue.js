@@ -48,7 +48,7 @@ module.exports = function catalogue(ctx) {
 
   // FR-CAT-01 / FR-CAT-02
   r.get('/catalogue/trims', (req, res) => {
-    const q = req.query; const where = ['active = 1']; const args = [];
+    const q = req.query; const where = [q.reference === '1' ? '1 = 1' : 'active = 1']; const args = []; // reference=1 also lists cars the showroom no longer sells (used as the petrol comparison)
     const list = (v) => String(v).split(',').map((s) => s.trim()).filter(Boolean);
     if (q.brand) { const l = list(q.brand); where.push(`brand IN (${l.map(() => '?').join(',')})`); args.push(...l); }
     if (q.body_type) { const l = list(q.body_type); where.push(`body_type IN (${l.map(() => '?').join(',')})`); args.push(...l); }
@@ -94,11 +94,11 @@ module.exports = function catalogue(ctx) {
     const km = Number(req.query.daily_km ?? 40);
     if (!Number.isFinite(km) || km < 1 || km > 500) throw bad('invalid_daily_km', 'Daily distance must be between 1 and 500 km');
     let petrol = req.query.petrol_trim_id ? core.getTrim(req.query.petrol_trim_id) : null;
-    if (req.query.petrol_trim_id && !petrol) throw notFound('Trim');
+    if (req.query.petrol_trim_id && !petrol) throw notFound('Trim'); // the petrol car is only a reference for the saving, so it can be a brand the showroom no longer sells
     if (petrol && petrol.fuel_type !== 'petrol') throw bad('not_petrol', 'The comparison trim must be a petrol trim');
     const evPrice = core.effectivePrice(ev);
     if (!petrol) { // default: the petrol car of the same body type closest in price, else the closest petrol car
-      const all = db.prepare("SELECT * FROM trims WHERE active = 1 AND fuel_type = 'petrol' AND l_per_100km IS NOT NULL").all();
+      const all = db.prepare("SELECT * FROM trims WHERE fuel_type = 'petrol' AND l_per_100km IS NOT NULL").all();
       const rank = (x) => [x.body_type === ev.body_type ? 0 : 1, Math.abs(core.effectivePrice(x) - evPrice)];
       petrol = all.sort((a, b) => { const ra = rank(a); const rb = rank(b); return ra[0] - rb[0] || ra[1] - rb[1]; })[0];
       if (!petrol) throw notFound('Petrol trim');

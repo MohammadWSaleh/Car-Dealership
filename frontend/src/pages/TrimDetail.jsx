@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api.js';
 import Gallery from '../components/Gallery.jsx';
+import { photoFor } from '../components/CarImage.jsx';
 import BookTestDrive from '../components/BookTestDrive.jsx';
 import EnquiryForm from '../components/EnquiryForm.jsx';
 import { useCompare } from '../components/compare.jsx';
@@ -24,7 +25,7 @@ function Installment({ trim }) {
 }
 function RunningCost({ trim }) {
   const { t } = useTranslation(); const [km, setKm] = useState(15000); const [pid, setPid] = useState('');
-  const all = useQuery({ queryKey: ['trims', 'petrol'], queryFn: () => api.get('/catalogue/trims?fuel_type=petrol') });
+  const all = useQuery({ queryKey: ['trims', 'petrol'], queryFn: () => api.get('/catalogue/trims?fuel_type=petrol&reference=1') });
   const petrol = pid || all.data?.[0]?.id;
   const q = useQuery({ queryKey: ['run', trim.id, petrol, km], enabled: !!petrol, queryFn: () => api.get(`/catalogue/running-cost?trim_id=${trim.id}&petrol_trim_id=${petrol}&km_per_year=${km || 0}`), retry: false });
   return (<div className="space-y-3"><div className="grid gap-3 sm:grid-cols-2">
@@ -44,15 +45,25 @@ export function SpecRows({ trim }) {
     ...(trim.l_per_100km ? [[t('spec.l_per_100km'), `${trim.l_per_100km} L`]] : []), ...(trim.kwh_per_100km ? [[t('spec.kwh_per_100km'), `${trim.kwh_per_100km} kWh`]] : [])];
   return rows;
 }
+function Hero({ x }) {
+  const { t } = useTranslation(); const [src, setSrc] = useState(`/slides/${x.model.toLowerCase().replace(/[^a-z0-9]+/g, '')}.jpg`);
+  const stats = [[x.range_km && `${num(x.range_km)} km`, t('store.range')], [x.specs?.power_hp && `${x.specs.power_hp} hp`, t('store.power')], [x.specs?.seats, t('store.seats')]].filter(([v]) => v);
+  return <section className="mhero"><img src={src} alt={`${x.brand} ${x.model}`} onError={() => setSrc(photoFor(x))} /><div className="mhero-shade" aria-hidden="true" />
+    <div className="mhero-in"><h1 className="mhero-name">{x.brand} {x.model}</h1><div className="flex gap-8">{stats.map(([v, l]) => <div key={l} className="mstat"><b>{v}</b><span>{l}</span></div>)}</div></div></section>;
+}
 export default function TrimDetail() {
   const { id } = useParams(); const { t } = useTranslation(); const cmp = useCompare();
   const q = useQuery({ queryKey: ['trim', id], queryFn: () => api.get(`/catalogue/trims/${id}`) });
   return <Loading q={q}>{(x) => (
-    <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-2">
+    <div>
+      <Hero x={x} />
+      <div className="msub"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-3 lg:px-10"><div className="text-sm"><b className="font-semibold">{x.brand} {x.model}</b> <span className="text-slate-400">· {x.name}</span></div>
+        <div className="flex items-center gap-4"><span className="hidden text-sm text-slate-300 sm:inline">{t('store.price_from')} <b className="font-semibold text-white">{usd(x.price_usd)}</b></span><a href="#test-drive" className="st-btn st-btn-solid">{t('store.book')}</a></div></div></div>
+    <div className="mx-auto max-w-7xl space-y-8 px-6 py-12 lg:px-10">
+      <div className="grid gap-8 lg:grid-cols-2">
         <Gallery key={x.id} trim={x} />
         <div className="space-y-3">
-          <div><h1 className="text-3xl font-extrabold">{x.brand} {x.model}</h1><p className="text-slate-600">{x.name} · {t(`fuel.${x.fuel_type}`)} · {t(`body.${x.body_type}`)}</p></div>
+          <div><h2 className="text-2xl font-semibold">{x.brand} {x.model}</h2><p className="text-slate-400">{x.name} · {t(`fuel.${x.fuel_type}`)} · {t(`body.${x.body_type}`)}</p></div>
           <p>{x.description}</p>
           <div className="card space-y-2"><Price usd={x.price_usd} lbp={x.price_lbp} big />
             {x.promotion && <div><Badge tone="red">{t('catalogue.offer')}</Badge> <span className="ms-1 text-sm text-slate-500 line-through">{usd(x.list_price_usd)}</span></div>}
@@ -68,7 +79,7 @@ export default function TrimDetail() {
         {x.fuel_type !== 'petrol' && <div className="card"><h2 className="mb-3 font-bold">{t('detail.running')}</h2><RunningCost trim={x} /></div>}
         {(x.fuel_type === 'electric' || x.fuel_type === 'plug_in_hybrid') && <div className="card lg:col-span-2"><h2 className="mb-3 font-bold">{t('evs.title')}</h2><EvSavings trim={x} /></div>}
         <div className="card lg:col-span-2"><h2 className="mb-3 font-bold">{t('price.title')}</h2><PriceTrend trim={x} /></div>
-        <div className="card"><h2 className="mb-3 font-bold">{t('detail.test_drive')}</h2><BookTestDrive trim={x} /></div>
+        <div id="test-drive" className="card scroll-mt-32"><h2 className="mb-3 font-bold">{t('detail.test_drive')}</h2><BookTestDrive trim={x} /></div>
         <div className="card lg:col-span-2"><h2 className="mb-3 font-bold">{t('detail.enquiry')}</h2><EnquiryForm trimId={x.id} /></div>
-      </div></div>)}</Loading>;
+      </div></div></div>)}</Loading>;
 }

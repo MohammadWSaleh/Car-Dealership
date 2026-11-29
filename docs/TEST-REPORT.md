@@ -308,3 +308,9 @@ python3 system-tests/system_suite.py     # 68 black-box checks (needs: pip insta
 - Header/footer hover design: nav pill + underline, logo glow, button lift, dropdown accent bar, footer link slide (RTL aware).
 - Bug fixed: delivery slot picker defaulted to a closed day (Sunday) and showed no slots; it now probes the next 7 days and selects the first free one.
 - Results: frontend unit tests 81/81, translations EN=AR, journey scenario 39/39 on a fresh database, admin crawler 161 clicks with no crashes or page errors.
+
+## Batch 12 - BYD-style storefront redesign
+- New storefront chrome (header with Models mega menu, mobile drawer, five-column footer), full-screen model slides on the home page, model hero page, About/Contact/Support/Find a store pages, login without the car image. Staff console unchanged.
+- Catalogue narrowed to BYD (non-BYD trims hidden, kept for the petrol comparison via `reference=1`).
+- Fix: a transient `/auth/me` failure no longer logs the user out (only 401 does).
+- Results: vitest 81/81, i18n 919/919, journey 39/39, system suite 74/75 before the ANIM-01 fix (fix applied; re-run pending).

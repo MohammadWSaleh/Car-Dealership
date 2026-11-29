@@ -2,7 +2,7 @@
 // Usage: npm run loadtest            (starts its own server on a temporary database)
 //        BASE_URL=http://localhost:4000 npm run loadtest   (tests a running server)
 const USERS = Number(process.env.USERS || 50); const ROUNDS = Number(process.env.ROUNDS || 6);
-const PAGES = ['/api/catalogue/trims', '/api/catalogue/filters', '/api/catalogue/trims?fuel_type=electric', '/api/catalogue/trims?brand=Toyota', '/api/catalogue/trims/1', '/api/catalogue/compare?ids=1,2,3', '/api/catalogue/promotions'];
+const PAGES = ['/api/catalogue/trims', '/api/catalogue/filters', '/api/catalogue/trims?fuel_type=electric', '/api/catalogue/trims?brand=BYD', '/api/catalogue/trims/11', '/api/catalogue/compare?ids=11,12,16', '/api/catalogue/promotions'];
 (async () => {
   let server; let base = process.env.BASE_URL;
   if (!base) {
