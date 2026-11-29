@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { QueryClientContext } from '@tanstack/react-query';
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom';
+import { prefetchFor } from '../prefetch.js';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth.jsx';
 import { useCompare } from './compare.jsx';
@@ -18,17 +20,25 @@ export function LangSwitch({ up }) {
 }
 const initials = (n = '') => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 export default function Layout() {
-  const { t } = useTranslation(); const { user, logout } = useAuth(); const { ids } = useCompare(); const { pathname } = useLocation();
+  const { t } = useTranslation(); const { user, logout } = useAuth(); const { ids } = useCompare(); const { pathname, key } = useLocation(); const navType = useNavigationType(); const qc = useContext(QueryClientContext);
   const [open, setOpen] = useState(false); const [scrolled, setScrolled] = useState(false);
   const overHero = pathname === '/home' && !scrolled;
-  useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [pathname]);
+  // smooth navigation: new pages open at the top, Back/Forward restores where the visitor was, focus moves to the content
+  const positions = useRef({}); const keyRef = useRef(key); const first = useRef(true);
+  useEffect(() => { const on = () => { positions.current[keyRef.current] = window.scrollY; }; window.addEventListener('scroll', on, { passive: true }); return () => window.removeEventListener('scroll', on); }, []);
+  useEffect(() => {
+    keyRef.current = key; setOpen(false);
+    const y = navType === 'POP' ? positions.current[key] || 0 : 0;
+    window.scrollTo({ top: y, behavior: 'instant' });
+    if (first.current) first.current = false; else document.getElementById('main')?.focus({ preventScroll: true });
+  }, [key, navType]);
   useEffect(() => { const on = () => setScrolled(window.scrollY > 40); on(); window.addEventListener('scroll', on, { passive: true }); return () => window.removeEventListener('scroll', on); }, []);
   const link = ({ isActive }) => `navlink ${isActive ? 'navlink-on' : ''}`; // one header style on every page
   const items = [['/home', t('nav.home'), 'home'], ['/cars', t('nav.cars')], ['/compare', t('nav.compare')], ['/ev-check', t('nav.ev_check')], ['/trade-in', t('nav.trade_in')], ['/test-drive/manage', t('nav.my_booking')]];
   const badge = (to) => to === '/compare' && ids.length > 0 && <span className="ms-1 rounded-full bg-brand-600 px-1.5 text-xs text-white">{ids.length}</span>;
-  const nav = (cls) => items.map(([to, label]) => <NavLink key={to} to={to} end={to === '/home'} className={cls}>{label}{badge(to)}</NavLink>);
+  const nav = (cls) => items.map(([to, label]) => <NavLink key={to} to={to} end={to === '/home'} className={cls} onPointerEnter={() => prefetchFor(qc, to)} onFocus={() => prefetchFor(qc, to)}>{label}{badge(to)}</NavLink>);
   const TOOLS = ['/compare', '/ev-check', '/trade-in']; const toolItems = items.filter(([to]) => TOOLS.includes(to));
-  const desktopNav = <>{items.filter(([to]) => !TOOLS.includes(to) && to !== '/test-drive/manage').map(([to, label]) => <NavLink key={to} to={to} end={to === '/home'} className={link}>{label}</NavLink>)}
+  const desktopNav = <>{items.filter(([to]) => !TOOLS.includes(to) && to !== '/test-drive/manage').map(([to, label]) => <NavLink key={to} to={to} end={to === '/home'} className={link} onPointerEnter={() => prefetchFor(qc, to)} onFocus={() => prefetchFor(qc, to)}>{label}</NavLink>)}
     <Dropdown align="start" className={`navlink nav-trigger ${TOOLS.some((x) => pathname.startsWith(x)) ? 'navlink-on' : ''}`} label={<>{t('nav.tools')}{ids.length > 0 && <span className="ms-1 rounded-full bg-brand-600 px-1.5 text-xs text-white">{ids.length}</span>}</>} menuLabel={t('nav.tools')} items={toolItems.map(([to, label]) => ({ to, label, active: pathname.startsWith(to), hint: badge(to) }))} />
     <NavLink to="/test-drive/manage" className={link}>{t('nav.my_booking')}</NavLink></>;
   const account = user ? <Dropdown className="btn-outline btn-sm !py-1 !ps-1.5" menuLabel={t('nav.account')} label={<><span className="avatar-sm" aria-hidden="true">{initials(user.name)}</span><span className="max-w-[8rem] truncate">{user.name?.split(' ')[0]}</span></>}
@@ -39,14 +49,14 @@ export default function Layout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-black focus:shadow-lg">{t('a11y.skip')}</a>
       <header className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${overHero ? 'bg-gradient-to-b from-black/70 to-transparent' : 'border-b border-white/10 bg-night-900/95 backdrop-blur'}`}>
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
-          <Link to="/home" className="me-4 shrink-0 text-lg" aria-label={t('brand.name')}><Logo tone="light" size={34} /></Link>
+          <Link to="/home" className="logo-link me-4 shrink-0 text-lg" aria-label={t('brand.name')}><Logo tone="light" size={34} /></Link>
           <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">{desktopNav}</nav>
           <div className="ms-auto flex items-center gap-2"><div className="hidden items-center gap-2 lg:flex"><LangSwitch />{account}</div>
             <button className="btn-outline btn-sm lg:hidden" aria-expanded={open} aria-controls="mobile-menu" aria-label={t('nav.menu')} onClick={() => setOpen(!open)}><span aria-hidden="true">{open ? '✕' : '☰'}</span></button></div>
         </div>
         {open && <div id="mobile-menu" className={`lg:hidden bg-night-900/98 menu-in px-4 pb-6 pt-2`}><nav className="flex flex-col gap-1" aria-label="Mobile">{nav(() => 'navlink navlink-big')}</nav><div className="mt-4 flex flex-wrap gap-2"><LangSwitch />{account}</div></div>}
       </header>
-      <main id="main" tabIndex={-1} className={`mx-auto w-full flex-1 outline-none ${pathname === '/home' ? '' : 'max-w-7xl px-4 pb-6 pt-24'}`}><Outlet /></main>
+      <main id="main" tabIndex={-1} className={`mx-auto w-full flex-1 outline-none ${pathname === '/home' ? '' : 'max-w-7xl px-4 pb-6 pt-24'}`}><div key={/^\/(staff|account)/.test(pathname) ? pathname.split('/')[1] : pathname} className="page-in"><Outlet /></div></main>
       <footer className="border-t border-white/10 bg-night-900 text-slate-300">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 text-sm sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           <div><Logo tone="light" size={40} className="text-xl" /><p className="mt-3 max-w-xs text-slate-400">{t('brand.slogan')}</p><Link to="/cars" className="btn-outline btn-sm mt-5">{t('home.browse')}</Link></div>

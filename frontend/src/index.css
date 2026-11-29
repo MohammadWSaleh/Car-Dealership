@@ -195,3 +195,31 @@ html[dir='rtl'] .hero-floor { width: min(46vw, 740px); }
 @keyframes carIn { from { opacity: 0; transform: translateX(60px); } to { opacity: 1; transform: none; } }
 @media (max-width: 1023px) { .hero-car { width: 118vw; inset-inline-end: -12%; bottom: 14%; opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .hero-car { animation: none; } }
+
+/* ---- page transitions & smooth scrolling ---- */
+.page-in { animation: pageIn .26s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { .page-in { animation: none; } }
+
+/* ---- header & footer hover design ---- */
+.navlink { border-radius: .6rem; padding-inline: .8rem; transition: color .2s, background-color .2s; }
+.navlink:hover { background: rgba(255,255,255,.09); }
+.navlink-on { background: rgba(255,255,255,.07); }
+.navlink::after { inset-inline: .8rem; bottom: .3rem; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #38bdf8, #6366f1); }
+.logo-link { border-radius: .6rem; transition: transform .25s, filter .25s; }
+.logo-link:hover { transform: translateY(-1px); filter: drop-shadow(0 0 14px rgba(56,189,248,.45)) brightness(1.1); }
+.btn-outline, .btn-primary { transition: transform .2s, box-shadow .25s, background-color .25s, color .25s, border-color .25s; }
+.btn-outline:hover { transform: translateY(-1px); box-shadow: 0 8px 22px -10px rgba(56,189,248,.55); border-color: #fff; }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -10px rgba(37,99,235,.9); }
+.btn-outline:active, .btn-primary:active { transform: translateY(0); box-shadow: none; }
+.dd-item { position: relative; transition: background-color .15s, color .15s, padding-inline-start .15s; }
+.dd-item::before { content: ''; position: absolute; inset-block: .4rem; inset-inline-start: .2rem; width: 3px; border-radius: 3px; background: #38bdf8; transform: scaleY(0); transition: transform .18s; }
+.dd-item:hover::before, .dd-item:focus-visible::before, .dd-on::before { transform: scaleY(1); }
+.dd-item:hover, .dd-item:focus-visible { padding-inline-start: 1rem; }
+.footer-link { position: relative; display: inline-block; color: #cbd5e1; transition: color .2s, transform .2s; }
+.footer-link::after { content: ''; position: absolute; inset-inline: 0; bottom: -2px; height: 1px; background: #38bdf8; transform: scaleX(0); transform-origin: left; transition: transform .25s; }
+html[dir='rtl'] .footer-link::after { transform-origin: right; }
+.footer-link:hover { color: #fff; transform: translateX(3px); text-decoration: none; }
+html[dir='rtl'] .footer-link:hover { transform: translateX(-3px); }
+.footer-link:hover::after { transform: scaleX(1); }

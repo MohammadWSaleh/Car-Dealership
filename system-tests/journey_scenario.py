@@ -78,7 +78,12 @@ with sync_playwright() as p:
     dd=api('GET',f'/delivery/deals/{did}',t=dlv)[1]; ok('J12 delivery checklist complete, no blockers', not dd['blockers'], dd['blockers'])
     gmv=api('GET',f'/delivery/deals/{did}',t=gm); ok('J12b general manager can view delivery read-only (fix)', gmv[0]==200, gmv[0])
     gmw=api('PUT',f"/delivery/deals/{did}/inspection/{dd['inspection'][0]['item_key']}",{'passed':False},t=gm); ok('J12c general manager cannot change delivery', gmw[0]==403, gmw[0])
-    slots=api('GET',f'/me/deals/{did}/delivery-slots',t=tok)[1]; sl0=(slots.get('slots') or slots)[0]; sl0=sl0.get('slot_start',sl0) if isinstance(sl0,dict) else sl0
+    import datetime as _d
+    sl0=None
+    for _i in range(1,9):
+        _day=(_d.date.today()+_d.timedelta(days=_i)).isoformat(); _s=api('GET',f'/me/deals/{did}/delivery-slots?date={_day}',t=tok)[1].get('slots')
+        if _s: sl0=_s[0]; break
+    sl0=sl0.get('slot_start',sl0) if isinstance(sl0,dict) else sl0
     bk=api('POST',f'/me/deals/{did}/delivery-slot',{'slot_start':sl0},t=tok); ok('J13 customer books delivery slot', bk[0]<300, bk)
     open('/tmp/h.pdf','wb').write(b'%PDF-1.4\n%t\n%%EOF')
     r=subprocess.run(['curl','-s','-w','\\n%{http_code}','-H','Authorization: Bearer '+dlv,'-F','keys_count=2','-F','notes=ok','-F','file=@/tmp/h.pdf;type=application/pdf',f"{B}/api/delivery/deals/{did}/handover"],capture_output=True,text=True)
@@ -102,7 +107,9 @@ with sync_playwright() as p:
     pg.goto(B+'/account/owners-circle'); pg.wait_for_load_state('networkidle'); ok('J20c owners circle page loads', pg.locator('main').count()>0)
     # staff UI
     pg2=ctx.new_page(); pg2.on('pageerror',lambda e:errs.append(str(e)))
-    pg2.goto(B+'/login'); pg2.evaluate("t=>localStorage.setItem('fsm_token',t)",mgr); pg2.goto(B+f'/staff/deals/{did}'); pg2.wait_for_load_state('networkidle'); pg2.wait_for_timeout(1000)
+    pg2.goto(B+'/login'); pg2.evaluate("t=>localStorage.setItem('fsm_token',t)",mgr); pg2.goto(B+f'/staff/deals/{did}'); pg2.wait_for_load_state('networkidle')
+    try: pg2.wait_for_selector('text=Journey Buyer', timeout=8000)
+    except Exception: pass
     b2=pg2.inner_text('body'); ok('J21 staff deal page shows delivered deal, payments, invoice', 'Journey Buyer' in b2 and not re.search('undefined|NaN|\\[object',b2), b2[:100])
     pg2.goto(B+'/staff'); pg2.wait_for_load_state('networkidle'); ok('J21b staff dashboard renders', pg2.locator('main').count()>0)
     ok('J22 no uncaught JS errors during the whole journey', not errs, errs[:3]); ok('J23 no HTTP 5xx during the whole journey', not bad, bad[:3])

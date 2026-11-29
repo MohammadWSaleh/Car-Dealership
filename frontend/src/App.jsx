@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { Spinner } from './components/ui.jsx';
 import Layout from './components/Layout.jsx';
@@ -11,11 +11,14 @@ import { Login, Register } from './pages/Auth.jsx';
 import TestDriveManage from './pages/TestDriveManage.jsx';
 import Refer from './pages/Refer.jsx';
 import TradeIn from './pages/TradeIn.jsx';
-const Account = lazy(() => import('./pages/Account.jsx'));
-const Console = lazy(() => import('./staff/Console.jsx'));
+const loadAccount = () => import('./pages/Account.jsx'); const loadConsole = () => import('./staff/Console.jsx');
+const Account = lazy(loadAccount);
+const Console = lazy(loadConsole);
 const Lazy = ({ children }) => <Suspense fallback={<Spinner />}>{children}</Suspense>;
 
 export default function App() {
+  // fetch the heavier sections in idle time so opening them later is instant
+  useEffect(() => { const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1500)); const h = idle(() => { loadAccount(); loadConsole(); }); return () => (window.cancelIdleCallback ? window.cancelIdleCallback(h) : clearTimeout(h)); }, []);
   return (
     <Routes>
       <Route path="/" element={<Login landing />} />

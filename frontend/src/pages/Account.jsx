@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, NavLink, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api.js';
@@ -63,11 +63,18 @@ function Timeline({ dealId }) {
     {tl.delivery_slot && <p className="mt-3 text-sm">{t('acc.delivery_slot')}: <b>{dmy(tl.delivery_slot, true)}</b></p>}</div>}</Loading>;
 }
 function DeliverySlot({ deal }) {
-  const { t } = useTranslation(); const qc = useQueryClient(); const [run, busy] = useAction(); const [date, setDate] = useState(ymd(new Date(Date.now() + 2 * 86400000)));
-  const slots = useQuery({ queryKey: ['dslots', deal.id, date], queryFn: () => api.get(`/me/deals/${deal.id}/delivery-slots?date=${date}`) });
-  const pick = async (s) => { if (await run(() => api.post(`/me/deals/${deal.id}/delivery-slot`, { slot_start: s }), t('acc.slot_saved'))) qc.invalidateQueries({ queryKey: ['timeline'] }); };
-  return <div className="space-y-2"><input type="date" className="input max-w-xs" min={ymd(new Date())} value={date} onChange={(e) => setDate(e.target.value)} aria-label={t('acc.delivery_slot')} />
-    <div className="flex flex-wrap gap-2">{slots.data?.slots?.length ? slots.data.slots.map((s) => <button key={s.slot_start} disabled={busy} className="btn-secondary btn-sm" onClick={() => pick(s.slot_start)}>{s.slot_start.slice(11)}</button>) : <span className="text-sm text-slate-500">{t('td.no_slots')}</span>}</div></div>;
+  const { t } = useTranslation(); const qc = useQueryClient(); const [run, busy] = useAction(); const [date, setDate] = useState(null);
+  // probe the next 7 days so the picker opens on the first day that really has free slots (closed days have none)
+  const days = Array.from({ length: 7 }, (_, i) => ymd(new Date(Date.now() + (i + 1) * 86400000)));
+  const probes = useQueries({ queries: days.map((d) => ({ queryKey: ['dslots', deal.id, d], queryFn: () => api.get(`/me/deals/${deal.id}/delivery-slots?date=${d}`) })) });
+  const firstFree = days.find((d, i) => probes[i].data?.slots?.length);
+  const shown = date || firstFree || days[0];
+  const slots = probes[days.indexOf(shown)]?.data ? probes[days.indexOf(shown)] : null;
+  const custom = useQuery({ queryKey: ['dslots', deal.id, shown], queryFn: () => api.get(`/me/deals/${deal.id}/delivery-slots?date=${shown}`), enabled: !slots });
+  const list = (slots || custom).data?.slots || [];
+  const pick = async (sl) => { if (await run(() => api.post(`/me/deals/${deal.id}/delivery-slot`, { slot_start: sl }), t('acc.slot_saved'))) qc.invalidateQueries({ queryKey: ['timeline'] }); };
+  return <div className="space-y-2"><input type="date" className="input max-w-xs" min={ymd(new Date())} value={shown} onChange={(e) => setDate(e.target.value)} aria-label={t('acc.delivery_slot')} />
+    <div className="flex flex-wrap gap-2">{list.length ? list.map((x) => <button key={x.slot_start} disabled={busy} className="btn-secondary btn-sm" onClick={() => pick(x.slot_start)}>{x.slot_start.slice(11)}</button>) : <span className="text-sm text-slate-500">{t('td.no_slots')}</span>}</div></div>;
 }
 function Order() {
   const { id } = useParams(); const { t } = useTranslation(); const { user } = useAuth(); const qc = useQueryClient(); const [run, busy] = useAction(); const [name, setName] = useState(user?.name || ''); const [ok, setOk] = useState(false); const [file, setFile] = useState(null); const [refCode, setRefCode] = useState('');
@@ -103,7 +110,7 @@ function OwnersCircle() {
       <div className="rounded-2xl bg-gradient-to-br from-brand-900 to-brand-600 p-6 text-white shadow-lg sm:max-w-md"><div className="text-xs uppercase tracking-widest text-brand-100">{t('oc.title')}</div><div className="mt-6 font-mono text-xl tracking-widest">{m.card_number}</div><div className="mt-4 flex items-end justify-between"><div><div className="text-xs text-brand-100">{t('oc.member')}</div><div className="font-semibold">{m.member_name}</div></div><Badge tone={m.tier === 'Ambassador' ? 'amber' : 'blue'}>{t(`oc.tier_${m.tier}`)}</Badge></div></div>
       <div className="grid gap-4 md:grid-cols-2">
         <div className="card space-y-2"><h3 className="font-bold">{t('oc.referral')}</h3><p className="text-sm text-slate-600">{t('oc.referral_text')}</p><div className="rounded-lg bg-slate-100 p-3 font-mono text-lg font-bold tracking-widest">{m.referral_code}</div>
-          <div className="flex gap-2"><input readOnly className="input text-xs" value={`${location.origin}${m.referral_link}`} aria-label={t('oc.link')} /><button className="btn-secondary btn-sm" onClick={() => navigator.clipboard?.writeText(`${location.origin}${m.referral_link}`)}>{t('common.copy')}</button></div>
+          <div className="flex gap-2"><input readOnly className="input text-xs" value={`${location.origin}${m.referral_link}`} aria-label={t('oc.link')} /><button className="btn-secondary btn-sm" onClick={(e) => { const box = e.currentTarget.previousElementSibling; const done = () => { box.select(); }; try { navigator.clipboard.writeText(`${location.origin}${m.referral_link}`).catch(done); } catch { done(); } }}>{t('common.copy')}</button></div>
           <p className="text-sm">{m.referrals_to_ambassador > 0 ? t('oc.to_ambassador', { n: m.referrals_to_ambassador }) : t('oc.is_ambassador')}</p></div>
         <div className="card space-y-2"><h3 className="font-bold">{t('oc.credit')}</h3><div className="text-3xl font-extrabold text-emerald-700">{usd2(m.credit_balance)}</div>
           {m.credit_balance > 0 && (open.length ? <div className="space-y-2"><Select value={dealId} onChange={(e) => setDealId(e.target.value)}><option value="">{t('oc.choose_deal')}</option>{open.map((o) => <option key={o.id} value={o.id}>{o.car} · {usd(o.balance_usd)}</option>)}</Select><div className="flex gap-2"><Input type="number" min="1" max={m.credit_balance} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="USD" /><button className="btn-primary" disabled={busy || !dealId || !amount} onClick={async () => { if (await run(() => api.post('/me/owners-circle/apply-credit', { deal_id: Number(dealId), amount: Number(amount) }), t('oc.credit_applied'))) { setAmount(''); qc.invalidateQueries(); } }}>{t('oc.use_credit')}</button></div></div> : <p className="text-xs text-slate-500">{t('oc.no_open_deal')}</p>)}</div></div>
@@ -133,8 +140,8 @@ function Privacy() {
 export default function Account() {
   const { t } = useTranslation(); const { user, loading } = useAuth();
   if (loading) return null; if (!user) return <Navigate to="/login?next=/account" replace />; if (user.role !== 'customer') return <Navigate to="/staff" replace />;
-  const tab = ({ isActive }) => `whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition ${isActive ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:text-slate-900'}`;
-  return <div className="space-y-5"><h1 className="text-2xl font-bold">{t('acc.hello', { name: user.name })}</h1>
-    <nav className="inline-flex max-w-full gap-1 overflow-x-auto rounded-xl bg-slate-200/60 p-1" aria-label="Account"><NavLink end to="/account" className={tab}>{t('acc.overview')}</NavLink><NavLink to="/account/owners-circle" className={tab}>{t('oc.title')}</NavLink><NavLink to="/account/profile" className={tab}>{t('acc.profile')}</NavLink><NavLink to="/account/privacy" className={tab}>{t('privacy.title')}</NavLink></nav>
+  const tab = ({ isActive }) => `seg-item ${isActive ? 'seg-on' : ''}`;
+  return <div className="space-y-5"><h1 className="page-title">{t('acc.hello', { name: user.name })}</h1>
+    <nav className="seg" aria-label="Account"><NavLink end to="/account" className={tab}>{t('acc.overview')}</NavLink><NavLink to="/account/owners-circle" className={tab}>{t('oc.title')}</NavLink><NavLink to="/account/profile" className={tab}>{t('acc.profile')}</NavLink><NavLink to="/account/privacy" className={tab}>{t('privacy.title')}</NavLink></nav>
     <Routes><Route index element={<Overview />} /><Route path="orders/:id" element={<Order />} /><Route path="owners-circle" element={<OwnersCircle />} /><Route path="profile" element={<Profile />} /><Route path="privacy" element={<Privacy />} /></Routes></div>;
 }
