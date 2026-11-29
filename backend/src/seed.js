@@ -201,7 +201,25 @@ async function seed({ app, ctx }) {
 }
 // The storefront sells BYD only. Other brands stay in the database (past sales, trade-in and EV comparisons) but are hidden from customers.
 function hideNonBydCars(db) { db.prepare("UPDATE trims SET active = 0 WHERE brand <> 'BYD'").run(); }
-module.exports = { seed, seedBase, PASSWORD, COLORS };
+// Upgrades an existing database in place: adds any missing BYD trims (with demo and sale stock) and hides the other brands. Safe to run on every start.
+function ensureBydCatalogue(ctx) {
+  const { db } = ctx; const now = clock.now();
+  const have = new Set(db.prepare("SELECT model || ' ' || name k FROM trims WHERE brand = 'BYD'").all().map((r) => r.k));
+  const mgr = db.prepare("SELECT id FROM users WHERE role = 'sales_manager' ORDER BY id LIMIT 1").get();
+  const insTrim = db.prepare(`INSERT INTO trims(brand,model,name,body_type,fuel_type,price_usd,specs,colors,range_km,battery_kwh,l_per_100km,kwh_per_100km,description_en,description_ar) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+  const insCar = db.prepare('INSERT INTO cars(vin,trim_id,color,status,arrival_date,received_at,is_demo) VALUES(?,?,?,?,?,?,?)');
+  let n = db.prepare('SELECT COUNT(*) c FROM cars').get().c + 1000; const vin = () => `FSM2${String(++n).padStart(8, '0')}K`;
+  db.transaction(() => {
+    TRIMS.filter((t) => t[0] === 'BYD' && !have.has(`${t[1]} ${t[2]}`)).forEach((t, i) => {
+      const id = insTrim.run(t[0], t[1], t[2], t[3], t[4], t[5], JSON.stringify(t[10]), JSON.stringify(COLORS), t[6], t[7], t[8], t[9], t[11], t[12]).lastInsertRowid;
+      if (mgr) db.prepare('INSERT INTO price_history(trim_id,old_price,new_price,changed_by,changed_at) VALUES(?,?,?,?,?)').run(id, null, t[5], mgr.id, now.toISOString());
+      insCar.run(vin(), id, 'White', 'in_stock', null, new Date(now.getTime() - 200 * day).toISOString(), 1);
+      for (let s = 0; s < 3; s++) insCar.run(vin(), id, COLORS[(i + s) % COLORS.length], 'in_stock', null, new Date(now.getTime() - (3 + s * 9) * day).toISOString(), 0);
+    });
+    hideNonBydCars(db);
+  })();
+}
+module.exports = { seed, seedBase, PASSWORD, COLORS, ensureBydCatalogue };
 
 if (require.main === module) {
   const fs = require('fs'); const config = require('./config');

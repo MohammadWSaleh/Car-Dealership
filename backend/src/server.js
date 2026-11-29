@@ -12,6 +12,7 @@ async function start() {
     console.log('Empty database: loading demo data (set SEED_ON_EMPTY=0 to disable)...');
     if (process.env.SEED_MODE === 'base') require('./seed').seedBase(ctx); else await require('./seed').seed({ app, ctx });
   }
+  if (ctx.db.prepare('SELECT COUNT(*) c FROM users').get().c > 0) require('./seed').ensureBydCatalogue(ctx); // upgrades an older database to the BYD-only catalogue
   const server = config.tlsKey && config.tlsCert
     ? https.createServer({ minVersion: 'TLSv1.2', key: fs.readFileSync(config.tlsKey), cert: fs.readFileSync(config.tlsCert) }, app) // NFR-SEC-01 (or run behind the Caddy proxy, see docs)
     : http.createServer(app);
