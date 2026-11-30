@@ -1,9 +1,10 @@
 import { Children, createContext, isValidElement, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import i18n from '../i18n/index.js';
 import { cx, dmy, errMsg, lbp, usd } from '../utils.js';
 
 // Loading placeholder: grey bars instead of a bare "..." so the page does not jump when data arrives
-export const Spinner = () => <div role="status" aria-busy="true" aria-label="Loading" className="space-y-3 py-6" data-testid="skeleton"><div className="h-4 w-1/3 animate-pulse rounded bg-slate-200" /><div className="h-4 w-full animate-pulse rounded bg-slate-100" /><div className="h-4 w-5/6 animate-pulse rounded bg-slate-100" /><div className="h-4 w-2/3 animate-pulse rounded bg-slate-100" /></div>;
+export const Spinner = () => <div role="status" aria-busy="true" aria-label={i18n.t('a11y.loading')} className="space-y-3 py-6" data-testid="skeleton"><div className="h-4 w-1/3 animate-pulse rounded bg-slate-200" /><div className="h-4 w-full animate-pulse rounded bg-slate-100" /><div className="h-4 w-5/6 animate-pulse rounded bg-slate-100" /><div className="h-4 w-2/3 animate-pulse rounded bg-slate-100" /></div>;
 export const EmptyState = ({ title, hint, action }) => <div className="px-4 py-12 text-center"><div aria-hidden="true" className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 ring-1 ring-slate-200"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z" /><path d="M3 12l9 4 9-4" /><path d="M3 17l9 4 9-4" /></svg></div><p className="font-semibold text-slate-800">{title}</p>{hint && <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">{hint}</p>}{action && <div className="mt-4">{action}</div>}</div>;
 export function Loading({ q, children }) {
   if (q.isLoading) return <Spinner />;
@@ -33,7 +34,7 @@ export function Modal({ title, onClose, children, wide }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-night-900/55 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={cx('modal-in max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-pop ring-1 ring-slate-200 sm:rounded-2xl sm:p-6', wide ? 'sm:max-w-3xl' : 'sm:max-w-lg')}>
-        <div className="mb-4 flex items-start justify-between gap-3"><h2 className="text-lg font-bold tracking-tight">{title}</h2><button className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800" onClick={onClose} aria-label="Close">✕</button></div>
+        <div className="mb-4 flex items-start justify-between gap-3"><h2 className="text-lg font-bold tracking-tight">{title}</h2><button className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800" onClick={onClose} aria-label={i18n.t('a11y.close')}>✕</button></div>
         {children}
       </div>
     </div>

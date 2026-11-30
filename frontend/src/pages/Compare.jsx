@@ -37,7 +37,7 @@ export function compareRows(t, monthly) {
   const numOr = (v) => (v == null || v === '' || Number.isNaN(Number(v)) ? null : Number(v));
   const rows = [
     { key: 'price', label: t('compare.price'), better: 'low', num: (x) => x.price_usd, text: (x) => String(x.price_usd), show: (x) => <><b className="text-base">{usd(x.price_usd)}</b><div className="text-xs text-slate-500">≈ {lbp(x.price_lbp)}</div></> },
-    { key: 'monthly', label: t('compare.monthly'), better: 'low', num: (x) => monthly(x), text: (x) => String(Math.round(monthly(x) ?? 0)), show: (x) => (monthly(x) != null ? <span className="font-semibold text-brand-700">≈ {t('catalogue.per_month', { amount: usd(monthly(x)) })}</span> : '-') },
+    { key: 'monthly', label: t('compare.monthly'), better: 'low', num: (x) => monthly(x), text: (x) => String(Math.round(monthly(x) ?? 0)), show: (x) => (monthly(x) != null ? <span className="font-semibold text-brand-700">{t('catalogue.per_month', { amount: usd(monthly(x)) })}</span> : '-') },
     { key: 'fuel', label: t('catalogue.fuel'), text: (x) => x.fuel_type, show: (x) => t(`fuel.${x.fuel_type}`) },
     { key: 'body', label: t('catalogue.body'), text: (x) => x.body_type, show: (x) => t(`body.${x.body_type}`, x.body_type) },
     { key: 'availability', label: t('compare.availability'), text: (x) => `${x.availability?.status}${x.availability?.count ?? ''}${x.availability?.expected_arrival ?? ''}`, show: (x) => <Availability a={x.availability} /> },

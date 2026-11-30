@@ -38,7 +38,7 @@ export function TrimCard({ trim, monthly, dim, studio }) {
         {monthly != null && <div className="text-sm font-semibold text-brand-700">{t('catalogue.per_month', { amount: usd(monthly) })}</div>}
         <div className="text-[11px] font-semibold text-emerald-700">✓ {t('catalogue.fixed_note')}</div>
         <Availability a={trim.availability} />
-        <label className="mt-auto flex items-center gap-2 pt-2 text-xs"><input type="checkbox" checked={on} disabled={!on && cmp.full} onChange={() => cmp.toggle(trim.id)} />{t('catalogue.compare')}</label>
+        <label className="mt-auto flex items-center gap-2 pt-2 text-xs"><input type="checkbox" checked={on} disabled={!on && cmp.full} onChange={() => cmp.toggle(trim.id)} aria-label={t('catalogue.compare_car', { car: `${trim.brand} ${trim.model}` })} />{t('catalogue.compare')}</label>
       </div>
     </div>
   );
@@ -80,13 +80,13 @@ export default function Catalogue() {
       </aside>
       <section>
         <div className="card mb-4 border-s-4 border-s-brand-600">
-          <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 className="font-bold">{t('catalogue.finder_title')}</h2><span className="text-2xl font-extrabold text-brand-700">{budget ? `${usd(budget)}/mo` : t('catalogue.finder_any')}</span></div>
+          <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 className="font-bold">{t('catalogue.finder_title')}</h2><span className="text-2xl font-extrabold text-brand-700">{budget ? t('catalogue.per_month_budget', { amount: usd(budget) }) : t('catalogue.finder_any')}</span></div>
           <input type="range" className="mt-2 w-full accent-brand-600" min="100" max={MAXM} step="50" value={budget || MAXM} onChange={(e) => setVal('monthly', Number(e.target.value) >= MAXM ? '' : e.target.value)} aria-label={t('catalogue.finder_title')} />
           <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs text-slate-600"><span>{cfg.data && t('catalogue.finder_terms', { term: cfg.data.term_months, down: cfg.data.down_percent, rate: cfg.data.rate_percent })}</span>
             {budget > 0 && trims.data && <span className="font-semibold text-emerald-700">{t('catalogue.fits', { count: trims.data.filter((x) => monthlyOf(x) <= budget).length })} · <button type="button" className="underline" onClick={() => setVal('monthly', '')}>{t('catalogue.finder_clear')}</button></span>}
             {!budget && <span>{t('catalogue.finder_hint')}</span>}</div>
         </div>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h1 className="page-title">{t('nav.cars')}{trims.data && <span className="ms-2 text-base font-normal text-slate-500">({t('catalogue.count', { count: trims.data.length })})</span>}</h1>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h1 className="page-title">{t('nav.cars')}{trims.data && <span className="ms-2 text-base font-normal text-slate-500" role="status" aria-live="polite">({t('catalogue.count', { count: trims.data.length })})</span>}</h1>
           <label className="flex items-center gap-2 whitespace-nowrap text-sm">{t('catalogue.sort')}<Select value={f.sort} onChange={set('sort')}><option value="">{t('catalogue.sort_default')}</option><option value="price_asc">{t('catalogue.sort_low')}</option><option value="price_desc">{t('catalogue.sort_high')}</option><option value="range_desc">{t('catalogue.sort_range')}</option><option value="newest">{t('catalogue.sort_newest')}</option></Select></label></div>
         {active.length > 0 && <div className="mb-3 flex flex-wrap gap-2">{active.map((k) => { const label = chipText(k);
           return <button key={k} className="chip" onClick={() => setVal(k, '')} aria-label={t('catalogue.remove_filter', { name: label })}>{label} <span aria-hidden="true">✕</span></button>; })}</div>}
