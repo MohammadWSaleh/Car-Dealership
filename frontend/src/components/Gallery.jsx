@@ -7,7 +7,9 @@ import CarImage, { COLOR_HEX } from './CarImage.jsx';
 // Studio photos per colour (public/colours/<model>-<colour>.jpg); models not listed keep their default photo.
 const STUDIO = { 'BYD Atto 3': { slug: 'atto3', colors: ['Black', 'White', 'Blue', 'Red'] },
   'BYD Tang': { slug: 'tang', colors: ['Black', 'White', 'Grey', 'Silver'] },
-  'BYD Han': { slug: 'han', colors: ['Black', 'White', 'Silver', 'Blue'] } };
+  'BYD Han': { slug: 'han', colors: ['Black', 'White', 'Silver', 'Blue'] },
+  'BYD Dolphin': { slug: 'dolphin', colors: ['Black', 'White', 'Blue', 'Red'] },
+  'BYD Seal': { slug: 'seal', colors: ['Black', 'White', 'Blue', 'Grey'] } };
 export default function Gallery({ trim }) {
   const { t } = useTranslation(); const photos = trim.images || [];
   const [color, setColor] = useState(trim.colors[0] || null); const [pick, setPick] = useState(null);
