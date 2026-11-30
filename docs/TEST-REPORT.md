@@ -320,4 +320,4 @@ python3 system-tests/system_suite.py     # 68 black-box checks (needs: pip insta
 - New frontend tests: `catalogue-extras.test.jsx` (comparison link, best value, differences only, copy link; save button for visitor, customer and staff; saved list with price change and alert switch; search box timing; recently viewed; Arabic labels).
 - The notification template test now also covers `price_drop` in English and Arabic.
 - `check-i18n.mjs` now also fails when a page or component hard-codes English in `aria-label`, `placeholder`, `title` or `alt`.
-- Results: RESULTS_PENDING
+- Results: GitHub CI (Node 22, Ubuntu) on 30/11/2026: backend 197/197 passed (including the robustness sweep), frontend 100/100 passed, translation check passed (EN = AR, no hard-coded English labels), production build OK.
