@@ -8,7 +8,7 @@ const clock = require('./clock');
 const PASSWORD = 'Fsm@2026!';
 const COLORS = ['White', 'Black', 'Silver', 'Blue', 'Red', 'Grey'];
 // each BYD model is offered in four colours, Black always among them
-const BYD_COLORS = { 'Atto 3': ['Black', 'White', 'Blue', 'Grey'], Tang: ['Black', 'White', 'Grey', 'Silver'], Han: ['Black', 'White', 'Silver', 'Blue'], Dolphin: ['Black', 'White', 'Blue', 'Red'], Seal: ['Black', 'White', 'Blue', 'Grey'] };
+const BYD_COLORS = { 'Atto 3': ['Black', 'White', 'Blue', 'Red'], Tang: ['Black', 'White', 'Grey', 'Silver'], Han: ['Black', 'White', 'Silver', 'Blue'], Dolphin: ['Black', 'White', 'Blue', 'Red'], Seal: ['Black', 'White', 'Blue', 'Grey'] };
 const colorsOf = (brand, model) => (brand === 'BYD' && BYD_COLORS[model]) || COLORS;
 const day = 86400000;
 

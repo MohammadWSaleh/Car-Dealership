@@ -4,14 +4,18 @@ import CarImage, { COLOR_HEX } from './CarImage.jsx';
 
 // Large picture + thumbnails + colour swatches. With real photos, picking a colour shows the photo tagged with it;
 // without photos the illustration is tinted in that colour.
+// Studio photos per colour (public/colours/<model>-<colour>.jpg); models not listed keep their default photo.
+const STUDIO = { 'BYD Atto 3': { slug: 'atto3', colors: ['Black', 'White', 'Blue', 'Red'] } };
 export default function Gallery({ trim }) {
   const { t } = useTranslation(); const photos = trim.images || [];
   const [color, setColor] = useState(trim.colors[0] || null); const [pick, setPick] = useState(null);
   const byColor = photos.find((p) => p.color === color);
   const current = pick != null ? photos.find((p) => p.id === pick) : (byColor || photos[0]);
+  const st = STUDIO[`${trim.brand} ${trim.model}`]; const studio = !current && st && st.colors.includes(color) ? `/colours/${st.slug}-${color.toLowerCase()}.jpg` : null;
   return (
     <div>
-      <CarImage trim={{ ...trim, image_url: null }} src={current?.url} color={color} className="aspect-[2/1] w-full rounded-2xl ring-1 ring-slate-200" />
+      {studio ? <img src={studio} alt={`${trim.brand} ${trim.model} ${color}`} className="aspect-[1228/856] w-full rounded-2xl bg-white object-contain ring-1 ring-slate-200" />
+        : <CarImage trim={{ ...trim, image_url: null }} src={current?.url} color={color} className="aspect-[2/1] w-full rounded-2xl ring-1 ring-slate-200" />}
       {photos.length > 1 && <div className="mt-2 flex gap-2 overflow-x-auto pb-1" aria-label={t('gallery.photos')}>{photos.map((p) => (
         <button key={p.id} type="button" onClick={() => { setPick(p.id); if (p.color) setColor(p.color); }} aria-label={t('gallery.photo')} className={`h-14 w-24 shrink-0 overflow-hidden rounded-lg ring-2 ${current?.id === p.id ? 'ring-brand-600' : 'ring-transparent'}`}><img src={p.url} alt="" className="h-full w-full object-cover" loading="lazy" /></button>))}</div>}
       {trim.colors.length > 0 && <div className="mt-3"><div className="mb-1 text-xs font-semibold text-slate-600">{t('gallery.colour')}: <span className="text-slate-900">{t(`color.${color}`, color || '')}</span></div>
