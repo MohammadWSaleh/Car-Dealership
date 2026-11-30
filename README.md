@@ -18,7 +18,7 @@ Browser ──HTTPS──> (Caddy, optional) ──> Node 22 + Express 5  ──
 |---|---|
 | Backend | Node 22, Express 5, better-sqlite3, JWT, bcryptjs, PDFKit, helmet |
 | Frontend | React 18, Vite, React Router, TanStack Query, i18next, Tailwind CSS, Recharts |
-| Tests | Vitest + Supertest (backend, 164 tests), Vitest + Testing Library (frontend, 61 tests), Playwright (system suite) |
+| Tests | Vitest + Supertest (backend, 194 tests), Vitest + Testing Library (frontend, 86 tests), Playwright (system suite) |
 
 Backend modules (`backend/src/modules`): accounts, catalogue, testdrives, assistant, ev, deals, payments, inventory, delivery, ownerscircle, reports, admin. Business rules shared by modules live in `services/core.js`.
 
@@ -50,7 +50,7 @@ Development with hot reload: run `npm run dev` in `backend` (port 3000) and `npm
 ### Tests and checks
 
 ```bash
-cd backend  && npm test             # 164 tests; names start with the requirement ID, e.g. npm test -- -t "FR-PAY-04"
+cd backend  && npm test             # 194 tests; names start with the requirement ID, e.g. npm test -- -t "FR-PAY-04"
 cd backend  && npm run loadtest     # NFR-PERF-01: 50 users, p95 under 3 s (starts its own server; or set `BASE_URL` to test a running one)
 cd frontend && npm test             # formats, language switch, translated status badges
 cd frontend && node scripts/check-i18n.mjs   # every text key exists in English and Arabic
@@ -86,7 +86,7 @@ A backup runs every day (SQLite online backup, 14 kept) and on demand under **Ba
 ```
 backend/src/modules/   one file per SRS module (routes + rules)
 backend/src/services/  auth, core business rules, PDFs, notifications, settings, backup
-backend/tests/         164 tests named by requirement ID
+backend/tests/         194 tests named by requirement ID
 frontend/src/pages/    public site and customer portal
 frontend/src/staff/    staff console (role-based menu)
 docs/                  traceability matrix, demo script, manual checks, team plan
@@ -103,7 +103,7 @@ docs/                  traceability matrix, demo script, manual checks, team pla
 - No real payment gateway: payments are recorded by staff (cash, transfer, cheque, card terminal) as in the SRS.
 
 ## Test levels
-`npm test` (backend: unit + component), `npm run test:system` (the module tests over real HTTP against a live server), `npm test` in `frontend`, and `python3 system-tests/system_suite.py` (68 black-box browser/security/load/TLS/backup checks). Results and requirement coverage: `docs/TEST-REPORT.md`.
+`npm test` (backend: unit + component), `npm run test:system` (the module tests over real HTTP against a live server), `npm test` in `frontend`, and `python3 system-tests/system_suite.py` (75 black-box browser/security/load/TLS/backup checks). Results and requirement coverage: `docs/TEST-REPORT.md`.
 
 ## Team and contributing
 

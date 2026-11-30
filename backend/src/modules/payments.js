@@ -2,7 +2,7 @@ const express = require('express');
 const { stringify } = require('csv-stringify/sync');
 const clock = require('../clock');
 const pdf = require('../services/pdf');
-const { bad, conflict, notFound, forbidden, required, round2, dmy } = require('../util');
+const { bad, conflict, notFound, forbidden, required, round2 } = require('../util');
 
 // FR-PAY-01..08
 const METHODS = ['cash', 'bank_transfer', 'cheque', 'card'];

@@ -77,7 +77,7 @@ export function NextStep({ d, role, canSell, canPay, onQuote, onPay, onContract 
 function Section({ title, children, actions }) { return <section className="card space-y-3"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">{title}</h3><div className="flex flex-wrap gap-2">{actions}</div></div>{children}</section>; }
 
 export function DealDetail() {
-  const { id } = useParams(); const { t } = useTranslation(); const { user } = useAuth(); const qc = useQueryClient(); const [run, busy] = useAction(); const nav = useNavigate();
+  const { id } = useParams(); const { t } = useTranslation(); const { user } = useAuth(); const qc = useQueryClient(); const [run, busy] = useAction();
   const q = useQuery({ queryKey: ['deal', id], queryFn: () => api.get(`/deals/${id}`) });
   const consultants = useQuery({ queryKey: ['consultants'], enabled: user.role === 'sales_manager', queryFn: () => api.get('/staff/consultants') });
   const refresh = () => { qc.invalidateQueries({ queryKey: ['deal', id] }); qc.invalidateQueries({ queryKey: ['deals'] }); };

@@ -30,7 +30,6 @@ const randomCode = (n = 8) => {
 const pad = (n, w) => String(n).padStart(w, '0');
 // local naive date helpers (showroom local time, stored as "YYYY-MM-DD HH:mm")
 const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1, 2)}-${pad(d.getDate(), 2)}`;
-const slotStr = (d) => `${ymd(d)} ${pad(d.getHours(), 2)}:${pad(d.getMinutes(), 2)}`;
 const parseSlot = (s) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})$/.exec(s || '');
   if (!m) return null;
@@ -44,4 +43,4 @@ const dmy = (iso) => {
   return `${pad(d.getDate(), 2)}/${pad(d.getMonth() + 1, 2)}/${d.getFullYear()}`;
 };
 
-module.exports = { HttpError, bad, forbidden, notFound, conflict, round2, parseJson, required, isEmail, normPhone, randomCode, pad, ymd, slotStr, parseSlot, usd, lbpFmt, dmy };
+module.exports = { HttpError, bad, forbidden, notFound, conflict, round2, parseJson, required, isEmail, normPhone, randomCode, pad, ymd, parseSlot, usd, lbpFmt, dmy };

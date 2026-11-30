@@ -1,5 +1,5 @@
 const clock = require('../clock');
-const { dmy, usd } = require('../util');
+const { usd } = require('../util');
 
 // FR-NOT-01 / FR-NOT-02. Messages go to a simulated outbox (email or WhatsApp, per the user's preference, in the user's
 // language). A real provider can be plugged in at `deliver()` without touching any module (system evolution, Table 26).

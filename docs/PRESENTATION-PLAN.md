@@ -8,7 +8,7 @@ Built against the course rubric (20 points). Each member speaks about 2 minutes,
 | 1:30–3:30 | **Ali** | Process: incremental, 4 sprints (show OpenProject Gantt + board). Phase I requirements (70 FR + 15 NFR) → Phase II design → Phase III tests → Phase IV build. GitHub: issues, milestones, branch per task, pull request reviewed by another member, CI on every PR. | Software Engineering Process (3) |
 | 3:30–5:30 | **Mohammad Wajih** | Architecture diagram (React → Express REST → SQLite, one Node process). Technical decisions: SQLite over PostgreSQL, JWT + roles + audit log, simulated notifications, PDFs. Security: HTTPS, sessions, backups. | Technical Content (6) |
 | 5:30–9:30 | **Mustafa + Mariam** | Live demo: customer side (catalogue, budget slider, Arabic, book test drive with QR) — Mustafa. Staff side (deal → deposit → contract → delivery, reports) — Mariam. | Technical Content (6) |
-| 9:30–11:00 | **Ali** | Testing: 186 backend + 86 frontend automated tests, named by requirement ID; traceability matrix; load test (50 users, p95 < 3 s); green CI. Known limitations. | Technical Content (6) |
+| 9:30–11:00 | **Ali** | Testing: 194 backend + 86 frontend automated tests, named by requirement ID; traceability matrix; load test (50 users, p95 < 3 s); green CI. Known limitations. | Technical Content (6) |
 | 11:00–12:00 | **Badih** | Summary, what we learned, questions. | Delivery (3) |
 
 ## Slide tips (Visual Presentation Quality, 3 pts)

@@ -8,10 +8,10 @@ import { photoFor } from '../components/CarImage.jsx';
 import BookTestDrive from '../components/BookTestDrive.jsx';
 import EnquiryForm from '../components/EnquiryForm.jsx';
 import { useCompare } from '../components/compare.jsx';
-import { Badge, ErrorBox, Field, Input, Loading, Notice, Price, Select, Spinner } from '../components/ui.jsx';
+import { Badge, ErrorBox, Field, Input, Loading, Price, Select, Spinner } from '../components/ui.jsx';
 import { Availability } from './Catalogue.jsx';
 import { EvSavings, LockBadge, PriceTrend } from '../components/Features.jsx';
-import { lbp, num, usd, usd2 } from '../utils.js';
+import { num, usd, usd2 } from '../utils.js';
 
 function Installment({ trim }) {
   const { t } = useTranslation(); const [down, setDown] = useState(Math.round(trim.price_usd * 0.2)); const [term, setTerm] = useState(48);

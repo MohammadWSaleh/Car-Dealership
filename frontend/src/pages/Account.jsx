@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api, setToken } from '../api.js';
 import { useAuth } from '../auth.jsx';
-import { Badge, ErrorBox, Field, FileInput, Input, Loading, Notice, Select, StatusBadge, Table, useAction } from '../components/ui.jsx';
+import { Badge, Field, FileInput, Input, Loading, Notice, Select, StatusBadge, Table, useAction } from '../components/ui.jsx';
 import { BookingCard } from './TestDriveManage.jsx';
 import { Tracker } from '../components/Features.jsx';
 import { dmy, usd, usd2, ymd } from '../utils.js';
@@ -55,7 +55,6 @@ function Overview() {
     </div>)}</Loading>;
 }
 
-const STEPS = ['reserved', 'contract_signed', 'paid', 'car_ready', 'delivered'];
 function Timeline({ dealId }) {
   const { t } = useTranslation(); const q = useQuery({ queryKey: ['timeline', dealId], queryFn: () => api.get(`/me/deals/${dealId}/timeline`) });
   return <Loading q={q}>{(tl) => <div>{tl.waiting_for_car && <Notice tone="warn">{t('acc.waiting_car')}</Notice>}

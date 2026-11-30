@@ -1,6 +1,6 @@
 # Requirement traceability matrix
 
-Each requirement of the SRS (Phase III) maps to the code that implements it and to the automated test(s) that prove it. Test names in `backend/tests/` (95 tests) start with the requirement ID, so `npm test -- -t "FR-PAY-04"` runs the tests for one requirement.
+Each requirement of the SRS (Phase III) maps to the code that implements it and to the automated test(s) that prove it. Test names in `backend/tests/` (194 tests) start with the requirement ID, so `npm test -- -t "FR-PAY-04"` runs the tests for one requirement.
 
 | ID | Requirement (short) | Priority | Backend module | Automated test file(s) | # tests |
 |---|---|---|---|---|---|

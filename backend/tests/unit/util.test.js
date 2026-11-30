@@ -21,7 +21,7 @@ describe('NFR-LOC-01 formats', () => {
   it('dates are dd/mm/yyyy', () => { expect(u.dmy('2026-03-07T10:00:00')).toBe('07/03/2026'); expect(u.dmy('2026-12-20 09:30')).toBe('20/12/2026'); expect(u.dmy('nonsense')).toBe('nonsense'); });
   it('USD has symbol, thousands separator and two decimals', () => expect(u.usd(34900)).toBe('$34,900.00'));
   it('LBP is rounded to whole pounds with separators', () => expect(u.lbpFmt(3123550000.4)).toBe('LBP 3,123,550,000'));
-  it('slot strings round-trip', () => { const d = u.parseSlot('2026-12-20 09:30'); expect(u.slotStr(d)).toBe('2026-12-20 09:30'); expect(u.parseSlot('2026-12-20')).toBeNull(); expect(u.parseSlot('x')).toBeNull(); });
+  it('slot strings parse', () => { const d = u.parseSlot('2026-12-20 09:30'); expect(d.getHours()).toBe(9); expect(d.getMinutes()).toBe(30); expect(u.parseSlot('2026-12-20')).toBeNull(); expect(u.parseSlot('x')).toBeNull(); });
   it('ymd and pad', () => { expect(u.ymd(new Date(2026, 0, 5))).toBe('2026-01-05'); expect(u.pad(7, 3)).toBe('007'); });
 });
 describe('injectable clock', () => {

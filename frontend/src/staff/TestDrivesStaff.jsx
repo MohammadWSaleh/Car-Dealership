@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
-import { Badge, Field, Input, Loading, Modal, PageTitle, Select, StatusBadge, Table, Textarea, useAction } from '../components/ui.jsx';
+import { Badge, Field, Input, Loading, Modal, PageTitle, StatusBadge, Table, Textarea, useAction } from '../components/ui.jsx';
 import { CheckIn } from '../components/Features.jsx';
 import { ymd } from '../utils.js';
 

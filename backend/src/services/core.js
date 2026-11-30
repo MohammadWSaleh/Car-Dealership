@@ -25,7 +25,7 @@ const STAGE_TEXT = {
 const REGISTRATION_DOCS = ['invoice', 'identity_copy', 'insurance'];
 
 module.exports = function core(ctx) {
-  const { db, settings, audit, notify } = ctx;
+  const { db, settings, notify } = ctx;
 
   function nextSeq(name) {
     db.prepare('INSERT INTO counters(name,value) VALUES(?,1) ON CONFLICT(name) DO UPDATE SET value = value + 1').run(name);

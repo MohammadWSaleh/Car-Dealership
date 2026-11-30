@@ -1,6 +1,6 @@
 import { Children, createContext, isValidElement, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { cx, dmy, errMsg, lbp, usd } from '../utils.js';
+import { cx, errMsg, lbp, usd } from '../utils.js';
 
 // Loading placeholder: grey bars instead of a bare "..." so the page does not jump when data arrives
 export const Spinner = () => <div role="status" aria-busy="true" aria-label="Loading" className="space-y-3 py-6" data-testid="skeleton"><div className="h-4 w-1/3 animate-pulse rounded bg-slate-200" /><div className="h-4 w-full animate-pulse rounded bg-slate-100" /><div className="h-4 w-5/6 animate-pulse rounded bg-slate-100" /><div className="h-4 w-2/3 animate-pulse rounded bg-slate-100" /></div>;
@@ -26,7 +26,6 @@ const STAGE_TONE = { lead: 'slate', quoted: 'blue', reserved: 'amber', contract_
 export function StatusBadge({ value, ns = 'status' }) { const { t } = useTranslation(); return value ? <Badge tone={STAGE_TONE[value] || 'slate'}>{t(`${ns}.${value}`, value)}</Badge> : null; }
 
 export function Price({ usd: u, lbp: l, big }) { return <span><span className={cx('font-bold', big ? 'text-2xl' : 'text-base')}>{usd(u)}</span>{l != null && <span className="ms-2 text-xs text-slate-500">≈ {lbp(l)}</span>}</span>; }
-export const Date_ = ({ v, time }) => <span>{dmy(v, time)}</span>;
 
 export function Modal({ title, onClose, children, wide }) {
   useEffect(() => { const h = (e) => e.key === 'Escape' && onClose(); window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, [onClose]);

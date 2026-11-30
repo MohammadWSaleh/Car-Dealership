@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../api.js';
 import CarImage from '../components/CarImage.jsx';
 import { useCompare } from '../components/compare.jsx';
-import { Loading, Notice } from '../components/ui.jsx';
+import { Loading } from '../components/ui.jsx';
 import { Availability } from './Catalogue.jsx';
 import { SpecRows } from './TrimDetail.jsx';
 import { usd, lbp, monthlyPayment } from '../utils.js';

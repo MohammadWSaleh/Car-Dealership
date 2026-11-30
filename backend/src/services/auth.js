@@ -45,6 +45,5 @@ module.exports = function authService({ db, config }) {
   };
   const staffOnly = requireRole(...STAFF);
   const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, role: u.role, language: u.language, notify_pref: u.notify_pref, consent_marketing: !!u.consent_marketing, must_change_password: !!u.must_change_password });
-  return { sign, hash, verify, authenticate, requireRole, staffOnly, isStaff, publicUser, STAFF };
+  return { sign, hash, verify, authenticate, requireRole, staffOnly, isStaff, publicUser };
 };
-module.exports.STAFF = STAFF;
