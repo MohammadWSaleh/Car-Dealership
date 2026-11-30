@@ -15,7 +15,7 @@ export default function Gallery({ trim }) {
   const [color, setColor] = useState(trim.colors[0] || null); const [pick, setPick] = useState(null);
   const byColor = photos.find((p) => p.color === color);
   const current = pick != null ? photos.find((p) => p.id === pick) : (byColor || photos[0]);
-  const st = STUDIO[`${trim.brand} ${trim.model}`]; const studio = !current && st && st.colors.includes(color) ? `/colours/${st.slug}-${color.toLowerCase()}.jpg` : null;
+  const st = STUDIO[`${trim.brand} ${trim.model}`]; const studio = !current && st && st.colors.includes(color) ? `/colours/${st.slug}-${color.toLowerCase()}.jpg?v=3` : null;
   return (
     <div>
       {studio ? <img src={studio} alt={`${trim.brand} ${trim.model} ${color}`} className="aspect-[1228/700] w-full rounded-2xl bg-white object-contain ring-1 ring-slate-200" />
