@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api.js';
 import { Badge, Field, Input, Loading, Modal, PageTitle, Select, Table, Textarea, useAction } from '../components/ui.jsx';
-import { dmy, usd } from '../utils.js';
+import { dmy, fwd, usd } from '../utils.js';
 import { FileInput } from '../components/ui.jsx';
 
 const FUELS = ['petrol', 'hybrid', 'plug_in_hybrid', 'electric'];
@@ -65,7 +65,7 @@ function Promotions() {
     <Field label={t('acc.car')}><Select value={f.trim_id} onChange={set('trim_id')}><option value="">—</option>{trims.data?.map((x) => <option key={x.id} value={x.id}>{x.brand} {x.model} {x.name}</option>)}</Select></Field><Field label={t('cat_admin.promo_price')}><Input type="number" min="1" value={f.promo_price_usd} onChange={set('promo_price_usd')} /></Field>
     <Field label={t('cat_admin.starts')}><Input type="date" value={f.starts_on} onChange={set('starts_on')} /></Field><Field label={t('cat_admin.ends')}><Input type="date" value={f.ends_on} onChange={set('ends_on')} /></Field>
     <div className="sm:col-span-2"><button className="btn-primary" disabled={busy}>{t('cat_admin.publish')}</button></div></form>
-    <div className="card p-0 sm:p-0"><Loading q={q}>{(rows) => <Table rows={rows} cols={[{ label: t('cat_admin.title'), render: (r) => r.title_en }, { label: t('cat_admin.promo_price'), render: (r) => (r.promo_price_usd ? usd(r.promo_price_usd) : '-') }, { label: t('cat_admin.period'), render: (r) => `${r.starts_on ? dmy(r.starts_on) : '…'} → ${r.ends_on ? dmy(r.ends_on) : '…'}` }, { label: t('acc.status'), render: (r) => (r.active ? <Badge tone="green">{t('status.active')}</Badge> : <Badge>{t('status.ended')}</Badge>) }, { label: '', render: (r) => r.active ? <button className="btn-secondary btn-sm" onClick={async () => { if (await run(() => api.del(`/catalogue/promotions/${r.id}`), t('common.saved'))) refresh(); }}>{t('cat_admin.end')}</button> : null }]} />}</Loading></div></div>;
+    <div className="card p-0 sm:p-0"><Loading q={q}>{(rows) => <Table rows={rows} cols={[{ label: t('cat_admin.title'), render: (r) => r.title_en }, { label: t('cat_admin.promo_price'), render: (r) => (r.promo_price_usd ? usd(r.promo_price_usd) : '-') }, { label: t('cat_admin.period'), render: (r) => `${r.starts_on ? dmy(r.starts_on) : '…'} ${fwd()} ${r.ends_on ? dmy(r.ends_on) : '…'}` }, { label: t('acc.status'), render: (r) => (r.active ? <Badge tone="green">{t('status.active')}</Badge> : <Badge>{t('status.ended')}</Badge>) }, { label: '', render: (r) => r.active ? <button className="btn-secondary btn-sm" onClick={async () => { if (await run(() => api.del(`/catalogue/promotions/${r.id}`), t('common.saved'))) refresh(); }}>{t('cat_admin.end')}</button> : null }]} />}</Loading></div></div>;
 }
 function Commercial() {
   const { t } = useTranslation(); const [run, busy] = useAction(); const q = useQuery({ queryKey: ['settings'], queryFn: () => api.get('/settings') }); const [v, setV] = useState({});

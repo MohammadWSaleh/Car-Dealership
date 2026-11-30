@@ -37,7 +37,7 @@ export function Attention({ items }) {
   const link = (a) => (a.type === 'exceptions_pending' ? '/staff/exceptions' : a.deal_id ? `/staff/deals/${a.deal_id}` : '/staff/testdrives');
   const urgent = (a) => ['quote_expiring', 'license_missing'].includes(a.type);
   return <section className="card" aria-labelledby="attn-title" data-testid="attention"><h2 id="attn-title" className="mb-2 font-bold">{t('attn.title')}</h2>
-    {items.length === 0 ? <p className="text-sm text-emerald-700">✓ {t('attn.none')}</p> : <ul className="divide-y">{items.slice(0, 8).map((a, i) => <li key={i}><Link to={link(a)} className="flex items-center justify-between gap-3 py-2 text-sm hover:bg-slate-50"><span className="flex items-center gap-2"><span className={`h-2 w-2 shrink-0 rounded-full ${urgent(a) ? 'bg-red-500' : 'bg-amber-400'}`} aria-hidden="true" /><span>{text(a)}</span></span><span className="shrink-0 text-xs font-semibold text-brand-700">{t('attn.open')} →</span></Link></li>)}</ul>}
+    {items.length === 0 ? <p className="text-sm text-emerald-700">✓ {t('attn.none')}</p> : <ul className="divide-y">{items.slice(0, 8).map((a, i) => <li key={i}><Link to={link(a)} className="flex items-center justify-between gap-3 py-2 text-sm hover:bg-slate-50"><span className="flex items-center gap-2"><span className={`h-2 w-2 shrink-0 rounded-full ${urgent(a) ? 'bg-red-500' : 'bg-amber-400'}`} aria-hidden="true" /><span>{text(a)}</span></span><span className="shrink-0 text-xs font-semibold text-brand-700">{t('attn.open')} <span aria-hidden="true" className="inline-block rtl:rotate-180">→</span></span></Link></li>)}</ul>}
     {items.length > 8 && <p className="mt-2 text-xs text-slate-500">{t('attn.more', { count: items.length - 8 })}</p>}</section>;
 }
 function Alerts() {
@@ -70,7 +70,7 @@ function AdminDash() {
       <Stat label={t('admin.dash_messages')} value={outbox.data ? outbox.data.length : '–'} tone="violet" />
       <Stat label={t('admin.dash_backup')} value={last ? dmy(last.created_at) : t('admin.dash_none_backup')} tone="green" />
     </div>
-    <section className="card !p-0"><div className="flex items-center justify-between p-4 pb-2"><h2 className="font-bold">{t('admin.dash_recent')}</h2><Link className="text-sm font-semibold text-brand-700 hover:underline" to="/staff/audit">{t('admin.view_all')} →</Link></div>
+    <section className="card !p-0"><div className="flex items-center justify-between p-4 pb-2"><h2 className="font-bold">{t('admin.dash_recent')}</h2><Link className="text-sm font-semibold text-brand-700 hover:underline" to="/staff/audit">{t('admin.view_all')} <span aria-hidden="true" className="inline-block rtl:rotate-180">→</span></Link></div>
       <Loading q={audit}>{(rows) => <Table rows={rows} empty={t('staff.none')} cols={[{ label: t('acc.date'), render: (r) => dmy(r.at, true) }, { label: t('admin.user'), render: (r) => r.user_name || '-' }, { label: t('admin.action'), render: (r) => <span className="font-mono text-xs">{r.action}</span> }, { label: t('admin.entity'), render: (r) => `${r.entity} ${r.entity_id ?? ''}` }]} />}</Loading></section>
   </div>;
 }
