@@ -13,7 +13,7 @@ Start the system (`cd backend && npm start`), open http://localhost:3000. Passwo
 | 9:00 | `accountant@fsm.lb` | Receive balance, invoice, refund request → manager approves. | FR-PAY-*, FR-INV-* |
 | 10:00 | `delivery@fsm.lb` | Inspection checklist, registration documents, handover form, signed copy → delivered, owner joins Owners Circle. | FR-DEL-*, FR-OC-01 |
 | 11:00 | `admin@fsm.lb` | Audit log shows who changed the price; notification outbox (Arabic message); backups. | FR-ADM-*, FR-NOT-*, NFR-REL-01 |
-| 11:30 | Presenter | GitHub/OpenProject view, 272 automated tests passing (186 backend + 86 frontend), green CI badge., traceability matrix, limitations. | — |
+| 11:30 | Presenter | GitHub/OpenProject view, 314 automated tests passing (214 backend + 100 frontend), green CI badge, traceability matrix, limitations. | — |
 
 ## Extra demo moments (F1-F6)
 
