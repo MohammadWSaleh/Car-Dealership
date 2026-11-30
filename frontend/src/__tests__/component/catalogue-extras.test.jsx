@@ -114,7 +114,8 @@ describe('Catalogue search box and recently viewed', () => {
 describe('NFR-USA-01 / FR-ACC-05 Arabic', () => {
   it('the comparison and the saved button speak Arabic', async () => {
     await i18n.changeLanguage('ar'); mount(<Compare />, '/compare?ids=1,2');
-    expect(await screen.findByRole('checkbox', { name: 'الفروقات فقط' })).toBeTruthy(); expect(screen.getAllByText('الأفضل').length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('الأفضل')).length).toBeGreaterThan(0); // wait for the cars to load
+    expect(screen.getByRole('checkbox', { name: 'الفروقات فقط' })).toBeTruthy();
     expect(screen.getAllByRole('button', { name: /احفظ BYD/ }).length).toBe(2);
   });
 });
