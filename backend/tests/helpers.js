@@ -1,4 +1,5 @@
 const request = require('supertest');
+const http = require('http');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -26,7 +27,11 @@ function makeApp() {
   const backupDir = REMOTE ? process.env.SYSTEM_BACKUP : fs.mkdtempSync(path.join(os.tmpdir(), 'fsm-bk-'));
   const { app, ctx } = createApp({ dbPath: REMOTE ? process.env.SYSTEM_DB : ':memory:', rateLimit: false, config: { uploadDir, backupDir } });
   const base = seedBase(ctx);
-  const api = request(REMOTE || app);
+  // One HTTP server per test file. Given a bare app, supertest starts a new server on a new port for every request; the
+  // robustness sweep sends thousands of requests and can run the machine out of free ports (EADDRINUSE on CI).
+  let target = REMOTE;
+  if (!REMOTE) { target = http.createServer(app); target.listen(0); target.unref(); }
+  const api = request(target);
   const tokens = {};
   async function login(email, password = PASSWORD) {
     const r = await api.post('/api/auth/login').send({ email, password });

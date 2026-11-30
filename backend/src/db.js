@@ -148,6 +148,10 @@ CREATE TABLE IF NOT EXISTS trade_ins(
   condition TEXT NOT NULL, est_low REAL NOT NULL, est_high REAL NOT NULL, name TEXT, phone TEXT, email TEXT, language TEXT DEFAULT 'en',
   status TEXT NOT NULL DEFAULT 'estimated' CHECK(status IN ('estimated','requested','offered')), offer_usd REAL, offer_valid_until TEXT, offered_by INTEGER, created_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS ix_trim_images ON trim_images(trim_id, position);
+CREATE TABLE IF NOT EXISTS saved_cars(
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), trim_id INTEGER NOT NULL REFERENCES trims(id),
+  price_at_save REAL NOT NULL, last_price REAL NOT NULL, alert INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, UNIQUE(user_id, trim_id));
+CREATE INDEX IF NOT EXISTS ix_saved_trim ON saved_cars(trim_id);
 CREATE INDEX IF NOT EXISTS ix_trims_filter ON trims(brand, body_type, fuel_type, price_usd);
 `;
 
@@ -159,6 +163,10 @@ function openDb(file) {
   db.exec(SCHEMA);
   // databases created before F5 lack the check-in column
   if (!db.prepare('PRAGMA table_info(test_drives)').all().some((c) => c.name === 'checked_in_at')) db.exec('ALTER TABLE test_drives ADD COLUMN checked_in_at TEXT');
+  // token_version: raising it signs the user out everywhere (password change / reset). must_change_password: temporary password issued by the showroom.
+  const userCols = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
+  if (!userCols.includes('token_version')) db.exec('ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0');
+  if (!userCols.includes('must_change_password')) db.exec('ALTER TABLE users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0');
   return db;
 }
 module.exports = { openDb };

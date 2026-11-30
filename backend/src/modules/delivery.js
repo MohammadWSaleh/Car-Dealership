@@ -1,7 +1,7 @@
 const express = require('express');
 const clock = require('../clock');
 const pdf = require('../services/pdf');
-const { bad, conflict, notFound, forbidden, required, ymd, slotStr, parseSlot, pad, dmy } = require('../util');
+const { bad, conflict, notFound, forbidden, required, ymd, parseSlot, dmy } = require('../util');
 
 // FR-DEL-01..06
 module.exports = function delivery(ctx) {

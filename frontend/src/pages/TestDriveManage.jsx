@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
-import { Badge, ErrorBox, Field, FileInput, Input, Notice, Select, StatusBadge, useAction } from '../components/ui.jsx';
+import { Badge, Field, FileInput, Input, Notice, StatusBadge, useAction } from '../components/ui.jsx';
 import { QrPass } from '../components/Features.jsx';
 import { dmy, ymd } from '../utils.js';
 

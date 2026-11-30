@@ -1,6 +1,6 @@
 # Requirement traceability matrix
 
-Each requirement of the SRS (Phase III) maps to the code that implements it and to the automated test(s) that prove it. Test names in `backend/tests/` (95 tests) start with the requirement ID, so `npm test -- -t "FR-PAY-04"` runs the tests for one requirement.
+Each requirement of the SRS (Phase III) maps to the code that implements it and to the automated test(s) that prove it. Test names in `backend/tests/` (194 tests) start with the requirement ID, so `npm test -- -t "FR-PAY-04"` runs the tests for one requirement.
 
 | ID | Requirement (short) | Priority | Backend module | Automated test file(s) | # tests |
 |---|---|---|---|---|---|
@@ -89,3 +89,16 @@ Each requirement of the SRS (Phase III) maps to the code that implements it and 
 | NFR-MNT-01 | VAT rate, exchange rate and referral credit shall be changed through settings with no change to the software. | - | platform (app.js, services/) | accounts.test.js | 1 |
 | NFR-DAT-01 | Personal data shall be collected only with recorded consent and shall be exported or erased on request within … | - | platform (app.js, services/) | platform.test.js | 1 |
 | NFR-LOC-01 | Prices shall be shown in USD with the LBP equivalent, and dates as day/month/year. | - | platform (app.js, services/) | platform.test.js | 1 |
+
+## Catalogue and customer-web extensions (Phase IV, Badih El Halabi)
+
+These build on the SRS requirements named in the first column; they add no new SRS requirement. Backend test names start with the requirement they extend.
+
+| Extends | What was added | Backend | Frontend | Automated tests |
+|---|---|---|---|---|
+| FR-CAT-01, FR-CAT-03, FR-NOT-01 | Saved cars (heart on every car, Account → Saved cars) with a price-drop message in the customer's language and channel; alert can be switched off per car | modules/saved.js, services/notify.js (`price_drop`), catalogue.js (alert after a price change or promotion) | components/Saved.jsx, pages/SavedCars.jsx | saved.test.js; catalogue-extras.test.jsx |
+| FR-REP-01 | "Most saved cars" report for the Sales Manager and General Manager (demand signal) | modules/saved.js `/reports/saved-cars` | staff/Reports.jsx | saved.test.js |
+| NFR-DAT-01 | Saved cars included in the data export and deleted on erasure | modules/accounts.js | — | saved.test.js |
+| FR-CAT-05 | Comparison: shareable link `/compare?ids=…`, "Differences only", best value per row, print layout, empty column to add a car | — | pages/Compare.jsx, components/compare.jsx, index.css (`@media print`) | catalogue-extras.test.jsx |
+| FR-CAT-01, FR-CAT-02, NFR-LOC-01 | Search box (brand, model, trim, and body/fuel words in English or Arabic; `%` and `_` taken literally), sort by longest range and newest, recently viewed cars | catalogue.js `searchWhere`, `SORTS` | pages/Catalogue.jsx, components/RecentlyViewed.jsx, pages/TrimDetail.jsx | catalogue-search.test.js; catalogue-extras.test.jsx |
+| NFR-USA-01, FR-ACC-05 | Accessibility and right-to-left pass: translated screen-reader labels, arrows that follow the reading direction, live result count, per-car compare labels; `check-i18n.mjs` now fails on hard-coded English labels in pages/components (runs in CI) | — | ui.jsx, StoreChrome.jsx, ChatWidget.jsx, Account.jsx, Home.jsx, Console.jsx, Deals.jsx, Delivery.jsx, Dashboard.jsx, CatalogueAdmin.jsx, utils.js (`fwd`, `back`), scripts/check-i18n.mjs | check-i18n.mjs; catalogue-extras.test.jsx (Arabic) |

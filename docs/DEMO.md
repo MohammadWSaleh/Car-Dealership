@@ -13,15 +13,24 @@ Start the system (`cd backend && npm start`), open http://localhost:3000. Passwo
 | 9:00 | `accountant@fsm.lb` | Receive balance, invoice, refund request → manager approves. | FR-PAY-*, FR-INV-* |
 | 10:00 | `delivery@fsm.lb` | Inspection checklist, registration documents, handover form, signed copy → delivered, owner joins Owners Circle. | FR-DEL-*, FR-OC-01 |
 | 11:00 | `admin@fsm.lb` | Audit log shows who changed the price; notification outbox (Arabic message); backups. | FR-ADM-*, FR-NOT-*, NFR-REL-01 |
-| 11:30 | Presenter | GitHub/OpenProject view, 95 automated tests passing, traceability matrix, limitations. | — |
+| 11:30 | Presenter | GitHub/OpenProject view, 194 automated tests passing, traceability matrix, limitations. | — |
 
 ## Extra demo moments (F1-F6)
 
 | What | Where | Say |
 |---|---|---|
 | Drag the monthly budget slider | `/cars` | "Customers think in monthly payments, so the catalogue sorts itself by what they can afford." |
-| EV savings chart | Open a Kia EV6 | "Fuel and electricity prices are set by the sales manager, so the chart always matches today's prices." |
+| EV savings chart | Open a BYD Atto 3 | "Fuel and electricity prices are set by the sales manager, so the chart always matches today's prices." |
 | Price history and lock badge | Any car page | "The price is public, fixed, and locked once a customer has a quote." |
 | Trade-in estimate | `/trade-in` | "An instant range, then a consultant confirms a real offer valid for 7 days." |
 | QR pass and check-in | Book a test drive, then staff **Test drives** | "The customer shows the QR, the consultant checks them in; no paperwork." |
 | Order tracker | `customer@fsm.lb` -> order | "Every step, an estimated delivery date, and what the customer should bring on the day." |
+
+## Extra demo moments (catalogue and customer web)
+
+| What | Where | Say |
+|---|---|---|
+| Search in Arabic | `/cars`, type «كهربائية» or "byd suv" | "Search understands body and fuel words in both languages." |
+| Save a car, then cut its price | `customer@fsm.lb` taps the heart; `manager@fsm.lb` lowers the price; back to the customer: **Account → Saved cars** and **Privacy → Messages** | "Customers watch a car; the moment the fixed price drops they get a message in their language." |
+| Share a comparison | `/compare` → **Copy link**, open it in another browser; tick **Differences only**; **Print** | "One link shows the same three cars; the best value in each row is marked." |
+| Most saved cars | `manager@fsm.lb` → **Reports** | "Saved cars tell the sales manager which models people want before they ever ask for a quote." |

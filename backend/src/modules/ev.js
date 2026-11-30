@@ -30,7 +30,7 @@ const PARKING = ['private_garage', 'private_driveway', 'shared_garage', 'street'
 const POWER = ['grid', 'generator', 'solar'];
 
 module.exports = function ev(ctx) {
-  const { db, auth, core, settings } = ctx;
+  const { db, core } = ctx;
   const r = express.Router();
 
   r.post('/ev/check', (req, res) => {

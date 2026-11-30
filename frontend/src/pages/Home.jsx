@@ -30,8 +30,8 @@ export default function Home() {
   return <div>
     <h1 className="sr-only">{t('brand.name')}</h1>
     {list.map((x, i) => <Slide key={x.model} x={x} first={i === 0} />)}
-    {list.length > 1 && <nav className="slide-dots" aria-label="Models">{list.map((x, i) => <a key={x.model} href={`#m-${slug(x.model)}`} aria-label={t('store.slide', { name: `BYD ${x.model}` })} aria-current={on === i ? 'true' : undefined} className={on === i ? 'on' : ''} />)}</nav>}
+    {list.length > 1 && <nav className="slide-dots" aria-label={t('store.models')}>{list.map((x, i) => <a key={x.model} href={`#m-${slug(x.model)}`} aria-label={t('store.slide', { name: `BYD ${x.model}` })} aria-current={on === i ? 'true' : undefined} className={on === i ? 'on' : ''} />)}</nav>}
     {list.length > 0 && <section className="slide-services"><div className="mx-auto max-w-7xl px-6 py-20 lg:px-10"><h2 className="text-center text-3xl font-semibold sm:text-4xl">{t('store.svc_title')}</h2>
-      <div className="mt-12 grid gap-px overflow-hidden rounded-sm bg-white/10 sm:grid-cols-2 lg:grid-cols-4">{services.map(([to, a, b], i) => <Reveal key={to} delay={i * 80}><Link to={to} className="svc-tile"><h3 className="text-lg font-semibold">{a}</h3><p className="mt-2 text-sm text-slate-400">{b}</p><span className="mt-6 inline-block text-sm font-semibold" aria-hidden="true">→</span></Link></Reveal>)}</div></div></section>}
+      <div className="mt-12 grid gap-px overflow-hidden rounded-sm bg-white/10 sm:grid-cols-2 lg:grid-cols-4">{services.map(([to, a, b], i) => <Reveal key={to} delay={i * 80}><Link to={to} className="svc-tile"><h3 className="text-lg font-semibold">{a}</h3><p className="mt-2 text-sm text-slate-400">{b}</p><span className="mt-6 inline-block text-sm font-semibold rtl:rotate-180" aria-hidden="true">→</span></Link></Reveal>)}</div></div></section>}
   </div>;
 }
