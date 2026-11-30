@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import { QueryClientContext, keepPreviousData, useQuery } from '@tanstack/react-query';
 import { prefetchers } from '../prefetch.js';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -15,12 +15,21 @@ export function Availability({ a }) {
   if (a.status === 'in_transit') return <Badge tone="amber">{t('avail.in_transit', { date: dmy(a.expected_arrival) })}</Badge>;
   return <Badge>{t('avail.order_only')}</Badge>;
 }
-export function TrimCard({ trim, monthly, dim }) {
+const slugOf = (m = '') => m.toLowerCase().replace(/[^a-z0-9]+/g, '');
+// the showroom lists each model once, at its entry price (the other trims are chosen on the model page)
+const onePerModel = (list = [], sorted = false) => { const best = new Map(); list.forEach((x) => { const k = `${x.brand} ${x.model}`; if (!best.has(k) || x.price_usd < best.get(k).price_usd) best.set(k, x); }); const rank = (m) => { const i = ['Atto 3', 'Tang', 'Han', 'Dolphin', 'Seal'].indexOf(m); return i < 0 ? 99 : i; };
+  const one = list.filter((x) => best.get(`${x.brand} ${x.model}`) === x); return sorted ? one : one.sort((a, b) => rank(a.model) - rank(b.model)); };
+// white-background studio photo: /catalogue/<model>.jpg when supplied, else the menu picture of the same model
+function StudioPhoto({ trim, className }) {
+  const [src, setSrc] = useState(trim.image_url || `/catalogue/${slugOf(trim.model)}.jpg`);
+  return <img src={src} alt={`${trim.brand} ${trim.model}`} className={`bg-white object-contain ${className}`} loading="lazy" onError={() => setSrc((c) => (c.startsWith('/catalogue/') ? `/menu/${slugOf(trim.model)}.jpg` : c))} />;
+}
+export function TrimCard({ trim, monthly, dim, studio }) {
   const qc = useContext(QueryClientContext);
   const { t } = useTranslation(); const cmp = useCompare(); const on = cmp.ids.includes(trim.id);
   return (
     <div className={`card card-hover group flex flex-col overflow-hidden p-0 transition-opacity sm:p-0 ${dim ? 'opacity-70' : ''}`}>
-      <Link to={`/cars/${trim.id}`} onPointerEnter={() => qc && prefetchers.trim(qc, trim.id)} onFocus={() => qc && prefetchers.trim(qc, trim.id)} className="relative block overflow-hidden bg-slate-800" aria-label={`${trim.brand} ${trim.model}`}><CarImage trim={trim} className="aspect-[16/10] w-full transition duration-500 group-hover:scale-[1.04]" />{trim.promotion && <span className="absolute start-3 top-3"><Badge tone="red">{t('catalogue.offer')}</Badge></span>}</Link>
+      <Link to={`/cars/${trim.id}`} onPointerEnter={() => qc && prefetchers.trim(qc, trim.id)} onFocus={() => qc && prefetchers.trim(qc, trim.id)} className={`relative block overflow-hidden ${studio ? 'bg-white' : 'bg-slate-800'}`} aria-label={`${trim.brand} ${trim.model}`}>{studio ? <StudioPhoto trim={trim} className="aspect-[16/10] w-full transition duration-500 group-hover:scale-[1.04]" /> : <CarImage trim={trim} className="aspect-[16/10] w-full transition duration-500 group-hover:scale-[1.04]" />}{trim.promotion && <span className="absolute start-3 top-3"><Badge tone="red">{t('catalogue.offer')}</Badge></span>}</Link>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div><Link to={`/cars/${trim.id}`} className="font-bold hover:text-brand-700">{trim.brand} {trim.model}</Link><div className="text-sm text-slate-500">{trim.name} · {t(`fuel.${trim.fuel_type}`)}</div></div>
         <div className="flex flex-wrap items-center gap-2"><Price usd={trim.price_usd} lbp={trim.price_lbp} /></div>
@@ -38,7 +47,7 @@ export default function Catalogue() {
   const f = Object.fromEntries(KEYS.map((k) => [k, sp.get(k) || '']));
   const filters = useQuery({ queryKey: ['filters'], queryFn: () => api.get('/catalogue/filters') });
   const qs = Object.entries(f).filter(([, v]) => v !== '').map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
-  const trims = useQuery({ queryKey: ['trims', qs], queryFn: () => api.get(`/catalogue/trims${qs ? `?${qs}` : ''}`), placeholderData: keepPreviousData });
+  const trims = useQuery({ queryKey: ['trims', qs], queryFn: () => api.get(`/catalogue/trims${qs ? `?${qs}` : ''}`), placeholderData: keepPreviousData, select: (d) => onePerModel(d, !!f.sort) });
   const setVal = (k, v) => { const n = new URLSearchParams(sp); if (v === '' || v == null) n.delete(k); else n.set(k, v); setSp(n, { replace: true }); };
   const set = (k) => (e) => setVal(k, e.target.value);
   const lo = Math.floor((filters.data?.min_price || 0) / 1000) * 1000; const hi = Math.ceil((filters.data?.max_price || 100000) / 1000) * 1000;
@@ -69,8 +78,8 @@ export default function Catalogue() {
           <label className="flex items-center gap-2 whitespace-nowrap text-sm">{t('catalogue.sort')}<Select value={f.sort} onChange={set('sort')}><option value="">{t('catalogue.sort_default')}</option><option value="price_asc">{t('catalogue.sort_low')}</option><option value="price_desc">{t('catalogue.sort_high')}</option></Select></label></div>
         {active.length > 0 && <div className="mb-3 flex flex-wrap gap-2">{active.map((k) => <button key={k} className="chip" onClick={() => setVal(k, '')}>{k === 'fuel_type' ? t(`fuel.${f[k]}`) : k === 'body_type' ? t(`body.${f[k]}`) : k.includes('price') ? usd(f[k]) : f[k]} ✕</button>)}</div>}
         <Loading q={trims}>{(list) => { const m = (x) => monthlyOf(x); const fit = budget ? list.filter((x) => m(x) <= budget).sort((a, b) => m(b) - m(a)) : list; const over = budget ? list.filter((x) => m(x) > budget).sort((a, b) => m(a) - m(b)) : [];
-          return list.length ? <><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{fit.map((x) => <TrimCard key={x.id} trim={x} monthly={m(x)} />)}</div>
-            {over.length > 0 && <><h3 className="mb-3 mt-6 text-sm font-bold text-slate-600">{t('catalogue.over_budget')}</h3><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{over.map((x) => <TrimCard key={x.id} trim={x} monthly={m(x)} dim />)}</div></>}</> : <p className="card text-center text-slate-500">{t('catalogue.no_results')}</p>; }}</Loading></section>
+          return list.length ? <><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{fit.map((x) => <TrimCard key={x.id} trim={x} monthly={m(x)} studio />)}</div>
+            {over.length > 0 && <><h3 className="mb-3 mt-6 text-sm font-bold text-slate-600">{t('catalogue.over_budget')}</h3><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{over.map((x) => <TrimCard key={x.id} trim={x} monthly={m(x)} dim studio />)}</div></>}</> : <p className="card text-center text-slate-500">{t('catalogue.no_results')}</p>; }}</Loading></section>
     </div>
   );
 }
