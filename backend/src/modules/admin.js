@@ -63,7 +63,7 @@ module.exports = function admin(ctx) {
     const u = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id); if (!u) throw notFound('User');
     const pw = (req.body || {}).password;
     if (typeof pw !== 'string' || pw.length < 8) throw bad('weak_password', 'Password must be at least 8 characters');
-    db.prepare('UPDATE users SET password_hash = ?, failed_logins = 0, locked_until = NULL WHERE id = ?').run(auth.hash(pw), u.id);
+    db.prepare('UPDATE users SET password_hash = ?, failed_logins = 0, locked_until = NULL, token_version = token_version + 1 WHERE id = ?').run(auth.hash(pw), u.id);
     audit(req.user.id, 'password_reset', 'user', u.id);
     res.json({ ok: true });
   });

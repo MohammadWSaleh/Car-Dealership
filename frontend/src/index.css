@@ -283,3 +283,31 @@ body:has(.store) { background-image: none; }
 .store-light .side-link { border-radius: 3px; font-weight: 500; }
 .store-light .side-link-on::before { background: #fff; }
 .store-light .display { font-weight: 600; }
+
+/* ===== one visual language: neutral, flat, square-cornered; colour only where it carries meaning ===== */
+.store .badge { border-radius: 3px; font-weight: 500; letter-spacing: 0; }
+.store.theme-dark .badge, .store.theme-dark .badge[class*="bg-"] { background: transparent; color: #e6e6e6; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); --tw-ring-color: transparent; }
+.store.theme-dark .badge::before { opacity: 1; background: #9ca3af; }
+.store.theme-dark .badge.bg-emerald-50::before { background: #4ade80; }
+.store.theme-dark .badge.bg-amber-50::before { background: #fbbf24; }
+.store.theme-dark .badge.bg-red-50::before { background: #f87171; }
+.store.theme-dark .badge.bg-sky-50::before, .store.theme-dark .badge.bg-violet-50::before { background: #cfd3d8; }
+.store.theme-dark .text-emerald-700, .store.theme-dark .text-emerald-800 { color: #d4d4d4; }
+.store.theme-dark .bg-emerald-50:not(.badge), .store.theme-dark .bg-brand-50, .store.theme-dark .bg-amber-50:not(.badge) { background: rgba(255,255,255,.05); }
+.store.theme-dark .text-brand-700, .store.theme-dark .text-brand-600, .store.theme-dark .text-brand-900 { color: #fff; }
+.store.theme-dark .btn-primary { background: #fff; color: #111; border-radius: 3px; box-shadow: none; font-weight: 600; }
+.store.theme-dark .btn-primary:hover { background: #e4e4e4; transform: none; box-shadow: none; }
+.store.theme-dark .btn-primary:disabled { background: #3a3c3e; color: #8b8d90; }
+.store.theme-dark .btn-secondary, .store.theme-dark .btn-outline { border-radius: 3px; }
+.store.theme-dark input[type="range"] { accent-color: #fff; }
+.store.theme-dark .card { border-radius: 6px; box-shadow: none; }
+/* test-drive booking */
+.td-slot { border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); border-radius: 6px; padding: 16px 18px; }
+.td-slot .when { font-size: 22px; font-weight: 600; line-height: 1.25; }
+.td-slot .note { font-size: 13px; color: #a3a3a3; margin-top: 2px; }
+.td-slot .change { margin-top: 12px; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.td-chip { border-radius: 3px; padding: 8px 14px; font-size: 13px; font-weight: 500; border: 1px solid rgba(255,255,255,.28); background: transparent; color: #e6e6e6; transition: background .15s, color .15s; }
+.td-chip:hover { background: rgba(255,255,255,.1); }
+.td-chip[aria-pressed="true"] { background: #fff; color: #111; border-color: #fff; }
+/* compare table: zebra rows stay dark in the storefront theme */
+.theme-dark tr[class*="odd:bg-slate-50"]:nth-child(odd), .theme-dark tr[class*="even:bg-slate-50"]:nth-child(even) { background: #161616; }

@@ -181,10 +181,10 @@ module.exports = function core(ctx) {
     let id;
     if (existing) id = existing.id;
     else {
-      const temp = randomCode(10);
+      const temp = randomCode(14);
       const email = deal.contact_email ? deal.contact_email.toLowerCase() : `customer${deal.id}@no-email.invalid`;
-      const info = db.prepare(`INSERT INTO users(name,email,phone,password_hash,role,language,notify_pref,consent_data_at,consent_marketing,consent_marketing_at)
-        VALUES(?,?,?,?,'customer',?,?,?,?,?)`).run(deal.contact_name, email, deal.contact_phone, bcrypt.hashSync(temp, 10), deal.language || 'en',
+      const info = db.prepare(`INSERT INTO users(name,email,phone,password_hash,role,language,notify_pref,consent_data_at,consent_marketing,consent_marketing_at,must_change_password)
+        VALUES(?,?,?,?,'customer',?,?,?,?,?,1)`).run(deal.contact_name, email, deal.contact_phone, bcrypt.hashSync(temp, 10), deal.language || 'en',
         deal.contact_email ? 'email' : 'whatsapp', deal.consent_data_at || clock.iso(), deal.consent_marketing ? 1 : 0, deal.consent_marketing ? clock.iso() : null);
       id = info.lastInsertRowid;
       notify.send({ userId: id, template: 'welcome_owner', params: { car: dealCarName(deal), card: 'pending', code: `Temporary password: ${temp}` } });

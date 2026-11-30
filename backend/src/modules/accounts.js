@@ -71,15 +71,18 @@ module.exports = function accounts(ctx) {
     if (b.consent_marketing !== undefined && !!b.consent_marketing !== !!u.consent_marketing) {
       marketing = b.consent_marketing ? 1 : 0; marketingAt = clock.iso(); // FR-NOT-02 opt-out never stops transactional messages
     }
-    let hash = u.password_hash;
+    let hash = u.password_hash; let pwChanged = false;
     if (b.new_password !== undefined) {
       if (!auth.verify(String(b.current_password || ''), u.password_hash)) throw bad('wrong_password', 'Current password is wrong');
       if (String(b.new_password).length < 8) throw bad('weak_password', 'Password must be at least 8 characters');
-      hash = auth.hash(b.new_password);
+      hash = auth.hash(b.new_password); pwChanged = true;
     }
     db.prepare('UPDATE users SET name=?, phone=?, language=?, notify_pref=?, consent_marketing=?, consent_marketing_at=?, password_hash=? WHERE id=?')
       .run(name, b.phone !== undefined ? b.phone : u.phone, lang, pref, marketing, marketingAt, hash, u.id);
-    res.json({ user: auth.publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(u.id)) });
+    // a new password signs every other session out (token_version) and ends the temporary-password state; this session gets a fresh token
+    if (pwChanged) { db.prepare('UPDATE users SET token_version = token_version + 1, must_change_password = 0 WHERE id = ?').run(u.id); audit(u.id, 'password_changed', 'user', u.id); }
+    const fresh = db.prepare('SELECT * FROM users WHERE id = ?').get(u.id);
+    res.json({ user: auth.publicUser(fresh), ...(pwChanged ? { token: auth.sign(fresh) } : {}) });
   });
 
   r.get('/me/overview', auth.requireRole('customer'), (req, res) => {

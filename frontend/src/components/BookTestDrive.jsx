@@ -32,16 +32,19 @@ export default function BookTestDrive({ trim }) {
     const r = await run(() => api.post('/testdrives', body)); if (r) setDone(r);
   };
   return (
-    <form onSubmit={submit} className="space-y-4">
-      <div className="rounded-xl bg-brand-50 p-3" aria-live="polite">
-        {slot ? <><div className="text-xs font-semibold uppercase tracking-wide text-brand-700">{t('td.your_slot')}</div><div className="text-lg font-extrabold">{dmy(slot.slice(0, 10))} · {slot.slice(11)}</div><div className="text-xs text-slate-600">{t('td.free_note', { minutes: slots.data?.slot_minutes || 30 })}</div></>
-          : nearest.some((q) => q.isLoading) ? <Spinner /> : <p className="text-sm text-slate-600">{t('td.none_soon')}</p>}
-        <button type="button" className="mt-2 text-xs font-semibold text-brand-700 underline" onClick={() => setOther(!other)} aria-expanded={other}>{t('td.other_time')}</button></div>
+    <form onSubmit={submit} className="grid gap-6 lg:grid-cols-2">
+      <div className="space-y-4">
+      <div className="td-slot" aria-live="polite">
+        {slot ? <><div className="text-sm text-slate-400">{t('td.your_slot')}</div><div className="when">{dmy(slot.slice(0, 10))} · {slot.slice(11)}</div><div className="note">{t('td.free_note', { minutes: slots.data?.slot_minutes || 30 })}</div></>
+          : nearest.some((q) => q.isLoading) ? <Spinner /> : <p className="text-sm text-slate-400">{t('td.none_soon')}</p>}
+        <button type="button" className="change" onClick={() => setOther(!other)} aria-expanded={other}>{t('td.other_time')}</button></div>
       {other && <><div><span className="label">{t('td.choose_date')}</span>
-        <div className="flex flex-wrap gap-2">{days.map((d) => { const v = ymd(d); return <button type="button" key={v} onClick={() => { setAuto(false); setDate(v); setSlot(null); }} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ring-1 ${v === date ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white ring-slate-300'}`}>{dmy(d)}</button>; })}</div></div>
+        <div className="flex flex-wrap gap-2">{days.map((d) => { const v = ymd(d); return <button type="button" key={v} onClick={() => { setAuto(false); setDate(v); setSlot(null); }} className="td-chip" aria-pressed={v === date}>{dmy(d)}</button>; })}</div></div>
       <div><span className="label">{t('td.choose_time')}</span>
         {slots.isLoading ? <Spinner /> : !slots.data?.slots?.length ? <p className="text-sm text-slate-500">{t('td.no_slots')}</p> :
-          <div className="flex flex-wrap gap-2">{slots.data.slots.map((s) => <button type="button" key={s.slot_start} onClick={() => setSlot(s.slot_start)} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ring-1 ${slot === s.slot_start ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white ring-slate-300'}`}>{s.slot_start.slice(11)}</button>)}</div>}</div></>}
+          <div className="flex flex-wrap gap-2">{slots.data.slots.map((s) => <button type="button" key={s.slot_start} onClick={() => setSlot(s.slot_start)} className="td-chip" aria-pressed={slot === s.slot_start}>{s.slot_start.slice(11)}</button>)}</div>}</div></>}
+      </div>
+      <div className="space-y-4">
       {!user && <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t('form.name')}><Input required value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} /></Field>
         <Field label={t('form.phone')}><Input type="tel" value={c.phone} onChange={(e) => setC({ ...c, phone: e.target.value })} /></Field>
@@ -49,7 +52,8 @@ export default function BookTestDrive({ trim }) {
         <label className="flex items-start gap-2 text-xs sm:col-span-2"><input type="checkbox" required checked={c.consent_data} onChange={(e) => setC({ ...c, consent_data: e.target.checked })} className="mt-0.5" />{t('consent.data')}</label>
         <label className="flex items-start gap-2 text-xs sm:col-span-2"><input type="checkbox" checked={c.consent_marketing} onChange={(e) => setC({ ...c, consent_marketing: e.target.checked })} className="mt-0.5" />{t('consent.marketing')}</label>
       </div>}
-      <button className="btn-primary w-full" disabled={busy || !slot || (!user && !c.email && !c.phone)}>{t('td.book')}{slot ? ` · ${dmy(slot.slice(0, 10))} ${slot.slice(11)}` : ''}</button>
+      <button className="btn-primary w-full !py-3" disabled={busy || !slot || (!user && !c.email && !c.phone)}>{t('td.book')}{slot ? ` · ${dmy(slot.slice(0, 10))} ${slot.slice(11)}` : ''}</button>
+      </div>
     </form>
   );
 }

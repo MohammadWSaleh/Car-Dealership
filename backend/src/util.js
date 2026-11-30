@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 class HttpError extends Error {
   constructor(status, code, message, extra) {
     super(message || code);
@@ -23,7 +24,7 @@ const normPhone = (s) => (s ? String(s).replace(/[^\d+]/g, '') : '');
 const randomCode = (n = 8) => {
   const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   let out = '';
-  for (let i = 0; i < n; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  for (let i = 0; i < n; i++) out += chars[crypto.randomInt(chars.length)];
   return out;
 };
 const pad = (n, w) => String(n).padStart(w, '0');

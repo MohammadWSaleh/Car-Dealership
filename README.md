@@ -60,7 +60,7 @@ Phase III's 85 test cases can be run against the demo data; `docs/DEMO.md` lists
 
 ### Configuration (environment variables)
 
-`PORT` (3000), `DB_PATH`, `UPLOAD_DIR`, `BACKUP_DIR`, `JWT_SECRET` (**set in production**), `DOC_KEY` (upload encryption key), `STAFF_SESSION_MINUTES` (15), `CUSTOMER_SESSION_HOURS` (8), `TLS_KEY` + `TLS_CERT` (serve HTTPS directly), `SEED_ON_EMPTY=0` (no demo data). Business values (VAT, exchange rate, referral credit, hours, thresholds) are changed in the app under **Settings** (NFR-MNT-01).
+`PORT` (3000), `DB_PATH`, `UPLOAD_DIR`, `BACKUP_DIR`, `JWT_SECRET` and `DOC_KEY` (upload encryption key): with `NODE_ENV=production` the server **refuses to start** unless both are set to random values of at least 16 characters; otherwise it prints a warning and uses a built-in development secret, `PUBLIC_POST_LIMIT` (20 public form submissions per minute per IP), `STAFF_SESSION_MINUTES` (15), `CUSTOMER_SESSION_HOURS` (8), `TLS_KEY` + `TLS_CERT` (serve HTTPS directly), `SEED_ON_EMPTY=0` (no demo data). Business values (VAT, exchange rate, referral credit, hours, thresholds) are changed in the app under **Settings** (NFR-MNT-01).
 
 ### HTTPS (NFR-SEC-01)
 
