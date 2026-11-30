@@ -10,10 +10,10 @@ import EnquiryForm from '../components/EnquiryForm.jsx';
 import { useCompare } from '../components/compare.jsx';
 import { SaveButton } from '../components/Saved.jsx';
 import RecentlyViewed, { rememberViewed } from '../components/RecentlyViewed.jsx';
-import { Badge, ErrorBox, Field, Input, Loading, Notice, Price, Select, Spinner } from '../components/ui.jsx';
+import { Badge, ErrorBox, Field, Input, Loading, Price, Select, Spinner } from '../components/ui.jsx';
 import { Availability } from './Catalogue.jsx';
 import { EvSavings, LockBadge, PriceTrend } from '../components/Features.jsx';
-import { lbp, num, usd, usd2 } from '../utils.js';
+import { num, usd, usd2 } from '../utils.js';
 
 function Installment({ trim }) {
   const { t } = useTranslation(); const [down, setDown] = useState(Math.round(trim.price_usd * 0.2)); const [term, setTerm] = useState(48);
@@ -82,7 +82,7 @@ export default function TrimDetail() {
         {x.fuel_type !== 'petrol' && <div className="card"><h2 className="mb-3 font-bold">{t('detail.running')}</h2><RunningCost trim={x} /></div>}
         {(x.fuel_type === 'electric' || x.fuel_type === 'plug_in_hybrid') && <div className="card lg:col-span-2"><h2 className="mb-3 font-bold">{t('evs.title')}</h2><EvSavings trim={x} /></div>}
         <div className="card lg:col-span-2"><h2 className="mb-3 font-bold">{t('price.title')}</h2><PriceTrend trim={x} /></div>
-        <div id="test-drive" className="card scroll-mt-32"><h2 className="mb-3 font-bold">{t('detail.test_drive')}</h2><BookTestDrive trim={x} /></div>
+        <div id="test-drive" className="card scroll-mt-32 lg:col-span-2"><h2 className="mb-3 font-bold">{t('detail.test_drive')}</h2><BookTestDrive trim={x} /></div>
         <div className="card lg:col-span-2"><h2 className="mb-3 font-bold">{t('detail.enquiry')}</h2><EnquiryForm trimId={x.id} /></div>
       </div><RecentlyViewed exclude={x.id} /></div></div>)}</Loading>;
 }

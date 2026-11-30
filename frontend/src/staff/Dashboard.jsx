@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
-import { Loading, Notice, PageTitle, Stat, StatusBadge, Table, Badge } from '../components/ui.jsx';
+import { Loading, Notice, PageTitle, Stat, StatusBadge, Table } from '../components/ui.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { dmy } from '../utils.js';
 

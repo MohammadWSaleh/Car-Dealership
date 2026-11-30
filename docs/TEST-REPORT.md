@@ -8,9 +8,9 @@ Test session date: 22/11/2026. Three levels were run on the complete system. All
 |---|---|---|---|---|
 | **Unit** | Pure logic and services in isolation: instalment, running cost, VAT split, stamp duty, EV rules, validators, date/clock, settings validation, password hashing, token lifetimes, notification templates (EN/AR), document encryption, PDF receipt; frontend helpers (money, dates, API client, i18n) | Vitest | 67 backend + 19 frontend | **all pass** |
 | **Component** | Each backend module through its API with the real database (accounts, catalogue, test drives, assistant, EV, deals, payments, inventory, delivery, Owners Circle, admin, reports, platform); each React component/page with mocked API | Vitest, supertest, Testing Library | 96 backend + 34 frontend | **all pass** |
-| **System** | The whole product running as a separate server process with its own SQLite file: (a) the 111 module tests re-run over real HTTP against that process; (b) 76 black-box checks: real browser journeys, TLS, security, load, backup/restore, responsive layout, other browser engines | Vitest over HTTP; Playwright (Chromium, Firefox, WebKit) | 96 + 68 | **all pass** |
+| **System** | The whole product running as a separate server process with its own SQLite file: (a) the 126 module tests re-run over real HTTP against that process; (b) 75 black-box checks: real browser journeys, TLS, security, load, backup/restore, responsive layout, other browser engines | Vitest over HTTP; Playwright (Chromium, Firefox, WebKit) | 126 + 75 | **all pass** |
 
-Totals: 186 backend tests + 81 frontend tests + 111 over-HTTP re-runs + 76 system checks. Translation check: 589 keys used, 821 English = 821 Arabic.
+Totals: 194 backend tests + 86 frontend tests + 126 over-HTTP re-runs + 75 system checks. Translation check: 886 English = 886 Arabic.
 
 **Coverage of the SRS: all 85 requirements (70 functional, 15 non-functional) are exercised by at least one automated test; see section 3.** Four non-functional requirements also need a human measurement (section 5).
 
@@ -174,7 +174,7 @@ Method: ESLint static pass; manual review of security-sensitive code; a route sw
 | D7 | 24 HTTP 500s on object/array/boolean field values (promotions, accessories, leads, deal edit, mark lost, payments, password reset) | Central mapping of driver type errors to 400 `invalid_input`, plus explicit text checks | robustness sweep (now 0 server errors) + debug-session |
 | D8 | Download file names could contain unsafe characters | Stricter sanitising | system suite |
 
-Result after fixes: 185/185 backend, 79/79 frontend, 111/111 over HTTP, 76/76 system, i18n 821 = 821.
+Result after fixes: 194/194 backend, 86/86 frontend, 126/126 over HTTP (1 rate-limit test skipped there, covered in-process), 75/75 system, i18n 886 = 886.
 
 ### Batch 6 (live walkthrough: every button, every role, one connected business journey)
 Method: the real server was started with demo data and driven in a real browser. `system-tests/crawl_all_buttons.py` logs in as each of the 10 accounts (public visitor, 3 customers, 6 staff roles, administrator) and clicks every visible button, link, tab, checkbox and drop-down on every page (about 3,000 clicks), recording uncaught JavaScript errors, console errors, failed API calls, raw translation keys, error screens and buttons that do nothing. `system-tests/journey_scenario.py` then runs one customer from registration to delivered car and checks each screen and each module against the others (39 checks).
@@ -285,7 +285,7 @@ cd frontend && npm test                  # frontend unit + component (53)
 cd frontend && node scripts/check-i18n.mjs && npm run build
 python3 system-tests/crawl_all_buttons.py BASE EMAIL LABEL PATHS   # click-everything crawler (see batch 6)
 python3 system-tests/journey_scenario.py   # connected business journey against a running server (BASE env var)
-python3 system-tests/system_suite.py     # 68 black-box checks (needs: pip install playwright; playwright install chromium firefox webkit)
+python3 system-tests/system_suite.py     # 75 black-box checks (needs: pip install playwright; playwright install chromium firefox webkit)
 ```
 
 ## Batch 9 — Full dark-theme consistency

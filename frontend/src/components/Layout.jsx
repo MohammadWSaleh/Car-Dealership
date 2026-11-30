@@ -29,7 +29,7 @@ export default function Layout() {
     if (first.current) first.current = false; else document.getElementById('main')?.focus({ preventScroll: true });
   }, [key, navType]);
   return (
-    <div className={`flex min-h-screen flex-col overflow-x-clip store ${staffArea ? 'store-light' : 'theme-dark'}`}>
+    <div className="flex min-h-screen flex-col overflow-x-clip store theme-dark">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-black focus:shadow-lg">{t('a11y.skip')}</a>
       <StoreHeader LangSwitch={LangSwitch} />
       <main id="main" tabIndex={-1} className={`mx-auto w-full flex-1 outline-none ${staffArea ? 'max-w-[1400px] px-6 pb-10 pt-[89px] lg:px-10' : bleed ? 'pt-[65px]' : 'max-w-7xl px-6 pb-10 pt-[104px] lg:px-10'}`}><div key={/^\/(staff|account)/.test(pathname) ? pathname.split('/')[1] : pathname} className="page-in"><Outlet /></div></main>

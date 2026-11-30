@@ -1,7 +1,7 @@
 const express = require('express');
 const crypto = require('crypto');
 const clock = require('../clock');
-const { bad, notFound, isEmail, parseJson, usd, dmy, parseSlot } = require('../util');
+const { bad, notFound, isEmail, usd, dmy } = require('../util');
 
 // FR-VA-01..04 - rule-based chat assistant. It answers ONLY from catalogue data and its small rule base (FR-VA-02).
 const KW = {
@@ -50,7 +50,7 @@ const TXT = {
 };
 
 module.exports = function assistant(ctx) {
-  const { db, auth, core, settings, testdrives } = ctx;
+  const { db, core, settings, testdrives } = ctx;
   const r = express.Router();
 
   const catalogue = () => db.prepare('SELECT * FROM trims WHERE active = 1').all().map((t) => ({
@@ -155,12 +155,6 @@ module.exports = function assistant(ctx) {
     const chat = db.prepare('SELECT * FROM chats WHERE session_id = ?').get(req.params.session);
     if (!chat) throw notFound('Chat');
     res.json({ status: chat.status, messages: db.prepare('SELECT sender,text,at FROM chat_messages WHERE chat_id = ? ORDER BY id').all(chat.id) });
-  });
-  r.post('/assistant/chats/:session/close', (req, res) => {
-    const chat = db.prepare('SELECT * FROM chats WHERE session_id = ?').get(req.params.session);
-    if (!chat) throw notFound('Chat');
-    if (chat.status === 'open' && (req.body || {}).resolved) db.prepare("UPDATE chats SET status = 'resolved' WHERE id = ?").run(chat.id);
-    res.json({ status: db.prepare('SELECT status FROM chats WHERE id = ?').get(chat.id).status });
   });
   return r;
 };

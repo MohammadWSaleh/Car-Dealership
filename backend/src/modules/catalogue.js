@@ -4,7 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 const calc = require('../services/calc');
 const clock = require('../clock');
-const { bad, notFound, required, parseJson, round2 } = require('../util');
+const { bad, conflict, notFound, required, parseJson, round2 } = require('../util');
 
 // FR-CAT-01..08
 const INCLUDES = {
@@ -222,6 +222,7 @@ module.exports = function catalogue(ctx) {
     const t = core.getTrim(req.params.id); if (!t) throw notFound('Trim');
     const price = Number((req.body || {}).price_usd);
     if (!Number.isFinite(price) || price <= 0) throw bad('invalid_price', 'Price must be a positive number');
+    if ((req.body || {}).confirm !== true && (price > t.price_usd * 1.5 || price < t.price_usd * 0.5)) throw conflict('price_change_needs_confirmation', 'This changes the price by more than 50%. Send confirm: true if that is intended.', { old: t.price_usd, new: price });
     db.transaction(() => {
       db.prepare('UPDATE trims SET price_usd = ? WHERE id = ?').run(price, t.id);
       db.prepare('INSERT INTO price_history(trim_id,old_price,new_price,changed_by,changed_at) VALUES(?,?,?,?,?)').run(t.id, t.price_usd, price, req.user.id, clock.iso());

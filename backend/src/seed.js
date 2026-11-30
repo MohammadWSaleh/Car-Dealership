@@ -39,7 +39,7 @@ const ACCESSORIES = [['Floor mats set', 'طقم دعسات', 120], ['Roof rails'
   ['Home EV wall charger (7 kW)', 'شاحن منزلي للسيارة الكهربائية (7 كيلوواط)', 750], ['Tow bar', 'سحب قطر', 400], ['Premium audio upgrade', 'تحسين نظام الصوت', 650], ['Ceramic paint protection', 'حماية سيراميك للطلاء', 450]];
 
 function seedBase(ctx) {
-  const { db, auth } = ctx; const now = clock.now();
+  const { db } = ctx; const now = clock.now();
   const addUser = (name, email, role, extra = {}) => db.prepare(`INSERT INTO users(name,email,phone,password_hash,role,language,notify_pref,consent_data_at,consent_marketing,consent_marketing_at)
     VALUES(?,?,?,?,?,?,?,?,?,?)`).run(name, email, extra.phone || null, bcrypt.hashSync(PASSWORD, 8), role, extra.language || 'en', extra.notify || 'email', now.toISOString(), extra.marketing ? 1 : 0, extra.marketing ? now.toISOString() : null).lastInsertRowid;
   const ids = {};

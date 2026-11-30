@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, NavLink, Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { api } from '../api.js';
+import { api, setToken } from '../api.js';
 import { useAuth } from '../auth.jsx';
-import { Badge, ErrorBox, Field, FileInput, Input, Loading, Notice, Select, StatusBadge, Table, useAction } from '../components/ui.jsx';
+import { Badge, Field, FileInput, Input, Loading, Notice, Select, StatusBadge, Table, useAction } from '../components/ui.jsx';
 import { BookingCard } from './TestDriveManage.jsx';
 import { Tracker } from '../components/Features.jsx';
 import SavedCars from './SavedCars.jsx';
@@ -56,7 +56,6 @@ function Overview() {
     </div>)}</Loading>;
 }
 
-const STEPS = ['reserved', 'contract_signed', 'paid', 'car_ready', 'delivered'];
 function Timeline({ dealId }) {
   const { t } = useTranslation(); const q = useQuery({ queryKey: ['timeline', dealId], queryFn: () => api.get(`/me/deals/${dealId}/timeline`) });
   return <Loading q={q}>{(tl) => <div>{tl.waiting_for_car && <Notice tone="warn">{t('acc.waiting_car')}</Notice>}
@@ -119,15 +118,24 @@ function OwnersCircle() {
       <div className="card"><h3 className="mb-2 font-bold">{t('oc.events')}</h3><Loading q={ev}>{(list) => list.length ? <ul className="space-y-3">{list.map((e) => <li key={e.id} className="rounded-lg p-3 ring-1 ring-slate-200"><div className="flex items-center gap-2 font-semibold">{e.title} <Badge tone={e.kind === 'early_access' ? 'violet' : 'blue'}>{t(`oc.kind_${e.kind}`)}</Badge></div><p className="text-sm text-slate-600">{e.description}</p>{e.starts_on && <p className="text-xs text-slate-500">{dmy(e.starts_on)}</p>}</li>)}</ul> : <p className="text-sm text-slate-500">{t('common.none')}</p>}</Loading></div>
     </div>; }}</Loading>;
 }
+function PasswordCard() {
+  const { t } = useTranslation(); const { setUser } = useAuth(); const [run, busy] = useAction();
+  const [f, setF] = useState({ current_password: '', new_password: '' });
+  const save = async (e) => { e.preventDefault(); const r = await run(() => api.put('/me', f), t('profile.password_changed')); if (r) { if (r.token) setToken(r.token); setUser(r.user); setF({ current_password: '', new_password: '' }); } };
+  return <form onSubmit={save} className="card grid max-w-xl gap-3"><h3 className="font-bold">{t('profile.change_password')}</h3>
+    <Field label={t('profile.current_password')}><Input type="password" autoComplete="current-password" value={f.current_password} onChange={(e) => setF({ ...f, current_password: e.target.value })} required /></Field>
+    <Field label={t('profile.new_password')}><Input type="password" autoComplete="new-password" minLength={8} value={f.new_password} onChange={(e) => setF({ ...f, new_password: e.target.value })} required /></Field>
+    <div><button className="btn-primary" disabled={busy}>{t('common.save')}</button></div></form>;
+}
 function Profile() {
   const { t } = useTranslation(); const { user, setUser, setLanguage } = useAuth(); const [run, busy] = useAction();
   const [f, setF] = useState({ name: user.name, phone: user.phone || '', notify_pref: user.notify_pref || 'email', consent_marketing: !!user.consent_marketing, language: user.language });
   const save = async (e) => { e.preventDefault(); const r = await run(() => api.put('/me', f), t('common.saved')); if (r) { setUser(r.user || { ...user, ...f }); if (f.language !== user.language) setLanguage(f.language); } };
-  return <form onSubmit={save} className="card grid max-w-xl gap-3"><Field label={t('form.name')}><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required /></Field><Field label={t('form.email')}><Input value={user.email} disabled /></Field><Field label={t('form.phone')}><Input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></Field>
+  return <div className="space-y-5">{user.must_change_password && <Notice tone="warn">{t('profile.must_change')}</Notice>}<form onSubmit={save} className="card grid max-w-xl gap-3"><Field label={t('form.name')}><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required /></Field><Field label={t('form.email')}><Input value={user.email} disabled /></Field><Field label={t('form.phone')}><Input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></Field>
     <Field label={t('profile.language')}><Select value={f.language} onChange={(e) => setF({ ...f, language: e.target.value })}><option value="en">English</option><option value="ar">العربية</option></Select></Field>
     <Field label={t('profile.notify')}><Select value={f.notify_pref} onChange={(e) => setF({ ...f, notify_pref: e.target.value })}><option value="email">{t('profile.email')}</option><option value="whatsapp">WhatsApp</option></Select></Field>
     <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={f.consent_marketing} onChange={(e) => setF({ ...f, consent_marketing: e.target.checked })} className="mt-1" />{t('consent.marketing')}</label><p className="text-xs text-slate-500">{t('profile.optout_note')}</p>
-    <div><button className="btn-primary" disabled={busy}>{t('common.save')}</button></div></form>;
+    <div><button className="btn-primary" disabled={busy}>{t('common.save')}</button></div></form><PasswordCard /></div>;
 }
 function Privacy() {
   const { t } = useTranslation(); const qc = useQueryClient(); const [run, busy] = useAction();
@@ -139,8 +147,9 @@ function Privacy() {
     <div className="card"><h3 className="mb-2 font-bold">{t('privacy.messages')}</h3><Loading q={n}>{(list) => <Table rows={list} cols={[{ label: t('acc.date'), render: (r) => dmy(r.created_at, true) }, { label: t('privacy.channel'), render: (r) => r.channel }, { label: t('privacy.subject'), render: (r) => r.subject }]} />}</Loading></div></div>;
 }
 export default function Account() {
-  const { t } = useTranslation(); const { user, loading } = useAuth();
+  const { t } = useTranslation(); const { user, loading } = useAuth(); const { pathname } = useLocation();
   if (loading) return null; if (!user) return <Navigate to="/login?next=/account" replace />; if (user.role !== 'customer') return <Navigate to="/staff" replace />;
+  if (user.must_change_password && pathname !== '/account/profile') return <Navigate to="/account/profile" replace />;
   const tab = ({ isActive }) => `seg-item ${isActive ? 'seg-on' : ''}`;
   return <div className="space-y-5"><h1 className="page-title">{t('acc.hello', { name: user.name })}</h1>
     <nav className="seg" aria-label={t('a11y.account_nav')}><NavLink end to="/account" className={tab}>{t('acc.overview')}</NavLink><NavLink to="/account/saved" className={tab}>{t('saved.title')}</NavLink><NavLink to="/account/owners-circle" className={tab}>{t('oc.title')}</NavLink><NavLink to="/account/profile" className={tab}>{t('acc.profile')}</NavLink><NavLink to="/account/privacy" className={tab}>{t('privacy.title')}</NavLink></nav>

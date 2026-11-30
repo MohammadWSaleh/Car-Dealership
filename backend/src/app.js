@@ -16,7 +16,7 @@ function createApp(options = {}) {
   ctx.audit = require('./services/audit')(db);
   ctx.auth = require('./services/auth')({ db, config });
   ctx.notify = require('./services/notify')({ db });
-  ctx.docs = require('./services/docs')({ db, config });
+  ctx.docs = require('./services/docs')({ db, config, audit: ctx.audit });
   ctx.core = require('./services/core')(ctx);
   ctx.runJobs = () => Object.fromEntries(Object.entries(ctx.jobs).map(([k, fn]) => [k, fn()]));
 
@@ -37,6 +37,13 @@ const httpsSite = !!(baseConfig.tlsKey || /^https:/i.test(process.env.PUBLIC_ORI
   }
 
   app.use('/api', ctx.auth.authenticate);
+  // public forms can be posted by anyone: a tighter per-IP cap than the general limit stops a script flooding the staff inbox or the database. Signed-in staff are exempt.
+  if (options.rateLimit !== false && process.env.RATE_LIMIT !== 'off') {
+    const publicWrites = rateLimit({ windowMs: 60_000, limit: config.publicPostLimit || 20, standardHeaders: true, legacyHeaders: false,
+      skip: (req) => req.method !== 'POST' || (req.user && req.user.role !== 'customer'),
+      message: { error: { code: 'too_many_requests', message: 'Too many submissions, please wait a minute' } } });
+    ['/leads', '/testdrives', '/auth/register', '/assistant/chat', '/ev/check', '/tradein/estimate'].forEach((p) => app.use(`/api${p}`, publicWrites));
+  }
   // Only for the system-test run (FSM_TEST_HOOKS=1): move the server clock, trigger scheduled jobs and internal notifications directly.
   // These hooks do not exist unless that variable is set; they are never enabled in production.
   if (process.env.FSM_TEST_HOOKS === '1') {
@@ -58,7 +65,10 @@ const httpsSite = !!(baseConfig.tlsKey || /^https:/i.test(process.env.PUBLIC_ORI
   // single-page frontend (production build)
   const index = path.join(config.frontendDir, 'index.html');
   if (options.serveFrontend !== false && fs.existsSync(index)) {
-    app.use(express.static(config.frontendDir, { index: false, maxAge: '1h' }));
+    app.use(express.static(config.frontendDir, { index: false, setHeaders: (res, file) => {
+      // Vite file names contain a content hash, so /assets can be cached for a year; photos and other public files may change under the same name
+      res.setHeader('Cache-Control', /[\\/]assets[\\/]/.test(file) ? 'public, max-age=31536000, immutable' : 'no-cache');
+    } }));
     app.use((req, res, next) => (req.method === 'GET' ? res.sendFile(index) : next()));
   }
 
