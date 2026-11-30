@@ -28,7 +28,7 @@ export default function ChatWidget() {
     <>
       <button onClick={() => setOpen(!open)} className="no-print fixed bottom-4 end-4 z-40 rounded-full bg-brand-600 px-5 py-3 text-sm font-bold text-white shadow-lg hover:bg-brand-700" aria-label={t('chat.title')}>💬 {t('chat.title')}</button>
       {open && <div className="fixed bottom-20 end-4 z-40 flex h-[28rem] max-h-[75vh] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200" role="dialog" aria-label={t('chat.title')}>
-        <div className="flex items-center justify-between bg-brand-700 px-4 py-3 text-white"><div><div className="text-sm font-bold">{t('chat.title')}</div><div className="text-xs text-brand-100">{t('chat.automated')}</div></div><button onClick={() => setOpen(false)} aria-label="Close">✕</button></div>
+        <div className="flex items-center justify-between bg-brand-700 px-4 py-3 text-white"><div><div className="text-sm font-bold">{t('chat.title')}</div><div className="text-xs text-brand-100">{t('chat.automated')}</div></div><button onClick={() => setOpen(false)} aria-label={t('a11y.close')}>✕</button></div>
         <div className="flex-1 space-y-2 overflow-y-auto p-3 text-sm">
           {msgs.map((m, i) => <div key={i} className={`flex ${m.from === 'me' ? 'justify-end' : 'justify-start'}`}><div className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3 py-2 ${m.from === 'me' ? 'bg-brand-600 text-white' : 'bg-slate-100'}`}>{m.text}</div></div>)}
           {options.map((o, i) => <button key={i} onClick={() => pick(o)} className="me-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-brand-700 ring-1 ring-brand-500">{o.label}</button>)}

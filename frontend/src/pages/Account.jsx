@@ -143,6 +143,6 @@ export default function Account() {
   if (loading) return null; if (!user) return <Navigate to="/login?next=/account" replace />; if (user.role !== 'customer') return <Navigate to="/staff" replace />;
   const tab = ({ isActive }) => `seg-item ${isActive ? 'seg-on' : ''}`;
   return <div className="space-y-5"><h1 className="page-title">{t('acc.hello', { name: user.name })}</h1>
-    <nav className="seg" aria-label="Account"><NavLink end to="/account" className={tab}>{t('acc.overview')}</NavLink><NavLink to="/account/saved" className={tab}>{t('saved.title')}</NavLink><NavLink to="/account/owners-circle" className={tab}>{t('oc.title')}</NavLink><NavLink to="/account/profile" className={tab}>{t('acc.profile')}</NavLink><NavLink to="/account/privacy" className={tab}>{t('privacy.title')}</NavLink></nav>
+    <nav className="seg" aria-label={t('a11y.account_nav')}><NavLink end to="/account" className={tab}>{t('acc.overview')}</NavLink><NavLink to="/account/saved" className={tab}>{t('saved.title')}</NavLink><NavLink to="/account/owners-circle" className={tab}>{t('oc.title')}</NavLink><NavLink to="/account/profile" className={tab}>{t('acc.profile')}</NavLink><NavLink to="/account/privacy" className={tab}>{t('privacy.title')}</NavLink></nav>
     <Routes><Route index element={<Overview />} /><Route path="saved" element={<SavedCars />} /><Route path="orders/:id" element={<Order />} /><Route path="owners-circle" element={<OwnersCircle />} /><Route path="profile" element={<Profile />} /><Route path="privacy" element={<Privacy />} /></Routes></div>;
 }

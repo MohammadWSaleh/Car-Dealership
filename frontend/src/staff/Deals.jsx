@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { Badge, Field, FileInput, Input, Loading, Modal, Notice, PageTitle, Select, StatusBadge, Table, Textarea, useAction } from '../components/ui.jsx';
-import { dmy, lbp, usd, usd2 } from '../utils.js';
+import { back, dmy, fwd, lbp, usd, usd2 } from '../utils.js';
 
 const STAGES = ['lead', 'quoted', 'reserved', 'contract_signed', 'paid', 'delivered', 'lost'];
 export function DealsPage() {
@@ -71,7 +71,7 @@ export function NextStep({ d, role, canSell, canPay, onQuote, onPay, onContract 
   if (!step) return null;
   const ok = step.tone === 'ok'; const muted = step.tone === 'muted';
   return <div role="status" data-testid="next-step" className={`flex flex-wrap items-center justify-between gap-3 rounded-xl p-4 ring-1 ${ok ? 'bg-emerald-50 ring-emerald-200' : muted ? 'bg-slate-50 ring-slate-200' : 'bg-brand-50 ring-brand-200'}`}>
-    <div><div className="text-xs font-bold uppercase tracking-wide text-brand-700">{ok ? '✓' : '→'} {t('next.title')}</div><div className="font-semibold">{step.text}</div></div>
+    <div><div className="text-xs font-bold uppercase tracking-wide text-brand-700">{ok ? '✓' : fwd()} {t('next.title')}</div><div className="font-semibold">{step.text}</div></div>
     {step.go && <button className="btn-primary" onClick={step.go}>{step.label}</button>}{step.to && <Link className="btn-primary" to={step.to}>{step.label}</Link>}</div>;
 }
 function Section({ title, children, actions }) { return <section className="card space-y-3"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">{title}</h3><div className="flex flex-wrap gap-2">{actions}</div></div>{children}</section>; }
@@ -87,7 +87,7 @@ export function DealDetail() {
   return <Loading q={q}>{(d) => { const quote = d.quotation; const stage = d.stage; const f = d.financials;
     return (
       <div className="space-y-4">
-        <PageTitle actions={<Link className="btn-secondary" to="/staff/deals">← {t('staff.deals')}</Link>}>{t('deal.title')} #{d.id}</PageTitle>
+        <PageTitle actions={<Link className="btn-secondary" to="/staff/deals">{back()} {t('staff.deals')}</Link>}>{t('deal.title')} #{d.id}</PageTitle>
         <div className="card grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div><div className="label">{t('form.name')}</div><div className="font-semibold">{d.contact.name}</div><div className="text-xs text-slate-500">{d.contact.email} {d.contact.phone}</div></div>
           <div><div className="label">{t('acc.car')}</div><div className="font-semibold">{d.car_label}</div><div className="text-xs text-slate-500">{d.color || '-'}{d.car?.vin ? ` · ${d.car.vin}` : ''}</div></div>
@@ -120,7 +120,7 @@ export function DealDetail() {
 
         {d.exceptions.length > 0 && <Section title={t('staff.exceptions')}><Table rows={d.exceptions} cols={[{ label: t('deal.description'), render: (r) => r.description }, { label: t('acc.amount'), render: (r) => usd2(r.price_usd) }, { label: t('acc.status'), render: (r) => <StatusBadge value={r.status} /> }, { label: t('deal.reason'), render: (r) => r.decision_reason || '-' }]} /></Section>}
 
-        <Section title={t('deal.history')}><ol className="space-y-1 text-sm">{d.history.map((h) => <li key={h.id} className="flex flex-wrap gap-x-2"><span className="text-slate-500">{dmy(h.at, true)}</span><span>{h.from_stage ? `${t(`status.${h.from_stage}`)} → ` : ''}<b>{t(`status.${h.to_stage}`)}</b></span><span className="text-slate-500">{h.user_name || t('deal.system')}{h.reason ? ` — ${h.reason}` : ''}</span></li>)}</ol></Section>
+        <Section title={t('deal.history')}><ol className="space-y-1 text-sm">{d.history.map((h) => <li key={h.id} className="flex flex-wrap gap-x-2"><span className="text-slate-500">{dmy(h.at, true)}</span><span>{h.from_stage ? `${t(`status.${h.from_stage}`)} ${fwd()} ` : ''}<b>{t(`status.${h.to_stage}`)}</b></span><span className="text-slate-500">{h.user_name || t('deal.system')}{h.reason ? ` — ${h.reason}` : ''}</span></li>)}</ol></Section>
 
         <div className="flex flex-wrap gap-2">
           {canSell && !['delivered', 'lost', 'paid', 'contract_signed'].includes(stage) && <button className="btn-danger" onClick={() => { setForm({ reason: '' }); setModal('lost'); }}>{t('deal.mark_lost')}</button>}

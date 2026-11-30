@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { Badge, Field, FileInput, Input, Loading, Notice, PageTitle, StatusBadge, Table, Textarea, useAction } from '../components/ui.jsx';
-import { dmy, usd2 } from '../utils.js';
+import { back, dmy, usd2 } from '../utils.js';
 
 export function DeliveryPage() {
   const { t } = useTranslation(); const nav = useNavigate(); const q = useQuery({ queryKey: ['delivery'], queryFn: () => api.get('/delivery/deals') });
@@ -20,7 +20,7 @@ export function DeliveryDetail() {
   const setReg = async (k, ready) => { if (await run(() => api.put(`/delivery/deals/${id}/registration/${k}`, { ready }))) refresh(); };
   const hand = async () => { const fd = new FormData(); fd.append('file', h.file); fd.append('keys_count', h.keys_count); fd.append('notes', h.notes); if (await run(() => api.upload(`/delivery/deals/${id}/handover`, h.file, { keys_count: h.keys_count, notes: h.notes }), t('del.delivered_ok'))) refresh(); };
   return <Loading q={q}>{(d) => <div className="space-y-4">
-    <PageTitle actions={<Link className="btn-secondary" to="/staff/delivery">← {t('staff.delivery')}</Link>}>{t('staff.delivery')} #{d.id} — {d.contact.name}</PageTitle>
+    <PageTitle actions={<Link className="btn-secondary" to="/staff/delivery">{back()} {t('staff.delivery')}</Link>}>{t('staff.delivery')} #{d.id} — {d.contact.name}</PageTitle>
     <div className="card grid gap-3 sm:grid-cols-4"><div><span className="label">{t('acc.car')}</span>{d.car_label}</div><div><span className="label">VIN</span>{d.car?.vin || '-'}</div><div><span className="label">{t('acc.stage')}</span><StatusBadge value={d.stage} /></div><div><span className="label">{t('acc.balance')}</span>{usd2(d.financials.balance_usd)}{d.loan_approved && <Badge tone="green">{t('del.loan_ok')}</Badge>}</div></div>
     {d.blockers.length > 0 && <Notice tone="warn"><b>{t('del.blocked')}</b><ul className="list-disc ps-5">{d.blockers.map((b) => <li key={b}>{t(`del.blocker.${b}`, b)}</li>)}</ul></Notice>}
     <section className="card"><h3 className="mb-2 font-bold">{t('del.inspection')}</h3><ul className="divide-y">{d.inspection.map((i) => <li key={i.item_key} className="flex items-center justify-between gap-2 py-2 text-sm"><span>{i.label}</span>{coord && d.stage !== 'delivered' ? <label className="flex items-center gap-2"><input type="checkbox" checked={i.passed} disabled={busy} onChange={(e) => setInsp(i.item_key, e.target.checked)} />{t('del.passed')}</label> : (i.passed ? <Badge tone="green">{t('del.passed')}</Badge> : <Badge tone="amber">{t('del.pending')}</Badge>)}</li>)}</ul></section>
