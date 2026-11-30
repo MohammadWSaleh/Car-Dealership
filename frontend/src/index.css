@@ -283,3 +283,18 @@ body:has(.store) { background-image: none; }
 .store-light .side-link { border-radius: 3px; font-weight: 500; }
 .store-light .side-link-on::before { background: #fff; }
 .store-light .display { font-weight: 600; }
+
+/* Compare (FR-CAT-05): best value in a row, and a clean printed comparison */
+.cmp-best { background: rgba(16, 185, 129, .08); }
+.theme-dark .cmp-best { background: rgba(16, 185, 129, .14); }
+.print-only { display: none; }
+@media print {
+  .store-header, .store-footer, .no-print, .msub { display: none !important; }
+  .print-only { display: block !important; }
+  .store, .theme-dark, .theme-dark .card, .theme-dark .tbl-wrap, .theme-dark .tbl-wrap th, .theme-dark .tbl-wrap td { background: #fff !important; color: #000 !important; box-shadow: none !important; }
+  .theme-dark .text-slate-500, .theme-dark .text-slate-600, .theme-dark .text-brand-700 { color: #333 !important; }
+  #main { padding-top: 0 !important; max-width: none !important; }
+  .tbl-wrap { overflow: visible !important; }
+  .cmp-best { background: #e7f8ef !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  a[href]::after { content: none !important; }
+}
