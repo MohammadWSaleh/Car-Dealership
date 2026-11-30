@@ -5,7 +5,8 @@ import CarImage, { COLOR_HEX } from './CarImage.jsx';
 // Large picture + thumbnails + colour swatches. With real photos, picking a colour shows the photo tagged with it;
 // without photos the illustration is tinted in that colour.
 // Studio photos per colour (public/colours/<model>-<colour>.jpg); models not listed keep their default photo.
-const STUDIO = { 'BYD Atto 3': { slug: 'atto3', colors: ['Black', 'White', 'Blue', 'Red'] } };
+const STUDIO = { 'BYD Atto 3': { slug: 'atto3', colors: ['Black', 'White', 'Blue', 'Red'] },
+  'BYD Tang': { slug: 'tang', colors: ['Black', 'White', 'Grey', 'Silver'] } };
 export default function Gallery({ trim }) {
   const { t } = useTranslation(); const photos = trim.images || [];
   const [color, setColor] = useState(trim.colors[0] || null); const [pick, setPick] = useState(null);
