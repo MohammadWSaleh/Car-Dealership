@@ -12,6 +12,33 @@ const INCLUDES = {
   ar: { in: ['السيارة', 'رسوم الاستيراد', 'ضريبة القيمة المضافة'], out: ['رسوم التسجيل', 'التأمين', 'رسم الطابع على العقد', 'الإكسسوارات الاختيارية'] },
 };
 
+// Catalogue search box: every word must match the brand, model or trim name, or name a body or fuel type in English or
+// Arabic ("byd suv", "سيدان كهربائية", "elec" from 3 letters). % and _ typed by the visitor are matched literally.
+const KEYWORDS = [
+  ['fuel_type', ['electric'], ['electric', 'ev', 'bev', 'كهربائية', 'كهربائي', 'كهرباء']],
+  ['fuel_type', ['plug_in_hybrid'], ['phev', 'plug-in', 'plugin', 'قابلة']],
+  ['fuel_type', ['hybrid', 'plug_in_hybrid'], ['hybrid', 'هجينة', 'هجين']],
+  ['fuel_type', ['petrol'], ['petrol', 'gasoline', 'gas', 'بنزين']],
+  ['body_type', ['suv'], ['suv', 'crossover', '4x4', 'رباعي', 'جيب']],
+  ['body_type', ['sedan'], ['sedan', 'saloon', 'سيدان']],
+  ['body_type', ['hatchback'], ['hatchback', 'هاتشباك']],
+  ['body_type', ['pickup'], ['pickup', 'بيك']],
+  ['body_type', ['coupe'], ['coupe', 'كوبيه']],
+];
+function searchWhere(text) {
+  const words = String(text).slice(0, 80).toLowerCase().split(/\s+/).filter(Boolean).slice(0, 6);
+  const where = []; const args = [];
+  for (const w of words) {
+    const like = `%${w.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+    const names = "lower(brand) LIKE ? ESCAPE '\\' OR lower(model) LIKE ? ESCAPE '\\' OR lower(name) LIKE ? ESCAPE '\\'";
+    const kw = KEYWORDS.find(([, , list]) => list.some((k) => k === w || (w.length >= 3 && k.startsWith(w))));
+    if (kw) { where.push(`(${kw[0]} IN (${kw[1].map(() => '?').join(',')}) OR ${names})`); args.push(...kw[1], like, like, like); }
+    else { where.push(`(${names})`); args.push(like, like, like); }
+  }
+  return { where, args };
+}
+const SORTS = { default: 'brand, model, price_usd', price_asc: 'price_usd ASC', price_desc: 'price_usd DESC', range_desc: 'range_km IS NULL, range_km DESC, price_usd', newest: 'id DESC' };
+
 module.exports = function catalogue(ctx) {
   const { db, auth, audit, settings, core } = ctx;
   const r = express.Router();
@@ -56,8 +83,8 @@ module.exports = function catalogue(ctx) {
     if (q.fuel_type) { const l = list(q.fuel_type); where.push(`fuel_type IN (${l.map(() => '?').join(',')})`); args.push(...l); }
     if (q.min_price !== undefined && q.min_price !== '') { if (isNaN(+q.min_price)) throw bad('invalid_price', 'min_price must be a number'); where.push('price_usd >= ?'); args.push(+q.min_price); }
     if (q.max_price !== undefined && q.max_price !== '') { if (isNaN(+q.max_price)) throw bad('invalid_price', 'max_price must be a number'); where.push('price_usd <= ?'); args.push(+q.max_price); }
-    if (q.q) { where.push('(brand LIKE ? OR model LIKE ? OR name LIKE ?)'); args.push(`%${q.q}%`, `%${q.q}%`, `%${q.q}%`); }
-    const order = q.sort === 'price_desc' ? 'price_usd DESC' : q.sort === 'price_asc' ? 'price_usd ASC' : 'brand, model, price_usd';
+    if (q.q) { const s = searchWhere(q.q); where.push(...s.where); args.push(...s.args); }
+    const order = SORTS[q.sort] || SORTS.default;
     const rows = db.prepare(`SELECT * FROM trims WHERE ${where.join(' AND ')} ORDER BY ${order}`).all(...args);
     res.json(rows.map((t) => serialize(t, q.lang)));
   });
