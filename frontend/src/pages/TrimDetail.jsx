@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +9,7 @@ import BookTestDrive from '../components/BookTestDrive.jsx';
 import EnquiryForm from '../components/EnquiryForm.jsx';
 import { useCompare } from '../components/compare.jsx';
 import { SaveButton } from '../components/Saved.jsx';
+import RecentlyViewed, { rememberViewed } from '../components/RecentlyViewed.jsx';
 import { Badge, ErrorBox, Field, Input, Loading, Notice, Price, Select, Spinner } from '../components/ui.jsx';
 import { Availability } from './Catalogue.jsx';
 import { EvSavings, LockBadge, PriceTrend } from '../components/Features.jsx';
@@ -55,6 +56,7 @@ function Hero({ x }) {
 export default function TrimDetail() {
   const { id } = useParams(); const { t } = useTranslation(); const cmp = useCompare();
   const q = useQuery({ queryKey: ['trim', id], queryFn: () => api.get(`/catalogue/trims/${id}`) });
+  useEffect(() => { if (q.data) rememberViewed(q.data.id); }, [q.data]);
   return <Loading q={q}>{(x) => (
     <div>
       <Hero x={x} />
@@ -82,5 +84,5 @@ export default function TrimDetail() {
         <div className="card lg:col-span-2"><h2 className="mb-3 font-bold">{t('price.title')}</h2><PriceTrend trim={x} /></div>
         <div id="test-drive" className="card scroll-mt-32"><h2 className="mb-3 font-bold">{t('detail.test_drive')}</h2><BookTestDrive trim={x} /></div>
         <div className="card lg:col-span-2"><h2 className="mb-3 font-bold">{t('detail.enquiry')}</h2><EnquiryForm trimId={x.id} /></div>
-      </div></div></div>)}</Loading>;
+      </div><RecentlyViewed exclude={x.id} /></div></div>)}</Loading>;
 }
