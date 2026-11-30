@@ -16,7 +16,7 @@ export default function Gallery({ trim }) {
   const st = STUDIO[`${trim.brand} ${trim.model}`]; const studio = !current && st && st.colors.includes(color) ? `/colours/${st.slug}-${color.toLowerCase()}.jpg` : null;
   return (
     <div>
-      {studio ? <img src={studio} alt={`${trim.brand} ${trim.model} ${color}`} className="aspect-[1228/856] w-full rounded-2xl bg-white object-contain ring-1 ring-slate-200" />
+      {studio ? <img src={studio} alt={`${trim.brand} ${trim.model} ${color}`} className="aspect-[1228/700] w-full rounded-2xl bg-white object-contain ring-1 ring-slate-200" />
         : <CarImage trim={{ ...trim, image_url: null }} src={current?.url} color={color} className="aspect-[2/1] w-full rounded-2xl ring-1 ring-slate-200" />}
       {photos.length > 1 && <div className="mt-2 flex gap-2 overflow-x-auto pb-1" aria-label={t('gallery.photos')}>{photos.map((p) => (
         <button key={p.id} type="button" onClick={() => { setPick(p.id); if (p.color) setColor(p.color); }} aria-label={t('gallery.photo')} className={`h-14 w-24 shrink-0 overflow-hidden rounded-lg ring-2 ${current?.id === p.id ? 'ring-brand-600' : 'ring-transparent'}`}><img src={p.url} alt="" className="h-full w-full object-cover" loading="lazy" /></button>))}</div>}
