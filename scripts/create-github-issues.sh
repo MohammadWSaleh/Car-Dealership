@@ -4,7 +4,7 @@
 # Replace the five usernames below first.
 set -euo pipefail
 R="${1:?usage: $0 OWNER/REPO}"
-WAJIH="MohammadWSaleh"; BADIH="MohammadWSaleh"; MUSTAFA="MohammadWSaleh"; MARIAM="MohammadWSaleh"; ALI="MohammadWSaleh"
+WAJIH="MohammadWSaleh"; BADIH="MohammadWSaleh"; MUSTAFA="mariamabadi"; MARIAM="MohammadWSaleh"; ALI="MohammadWSaleh"
 
 gh label create feature -R "$R" -c 1558c7 -f >/dev/null
 gh label create bug -R "$R" -c d73a4a -f >/dev/null
