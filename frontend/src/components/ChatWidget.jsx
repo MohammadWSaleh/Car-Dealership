@@ -26,7 +26,7 @@ export default function ChatWidget() {
   const submitContact = (e) => { e.preventDefault(); if (pending) { call({ action: pending, contact }); } else { call({ message: `${contact.name} ${contact.email || contact.phone}`, contact }); } setNeedsContact(false); };
   return (
     <>
-      <button onClick={() => setOpen(!open)} className="fixed bottom-4 end-4 z-40 rounded-full bg-brand-600 px-5 py-3 text-sm font-bold text-white shadow-lg hover:bg-brand-700" aria-label={t('chat.title')}>💬 {t('chat.title')}</button>
+      <button onClick={() => setOpen(!open)} className="no-print fixed bottom-4 end-4 z-40 rounded-full bg-brand-600 px-5 py-3 text-sm font-bold text-white shadow-lg hover:bg-brand-700" aria-label={t('chat.title')}>💬 {t('chat.title')}</button>
       {open && <div className="fixed bottom-20 end-4 z-40 flex h-[28rem] max-h-[75vh] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200" role="dialog" aria-label={t('chat.title')}>
         <div className="flex items-center justify-between bg-brand-700 px-4 py-3 text-white"><div><div className="text-sm font-bold">{t('chat.title')}</div><div className="text-xs text-brand-100">{t('chat.automated')}</div></div><button onClick={() => setOpen(false)} aria-label="Close">✕</button></div>
         <div className="flex-1 space-y-2 overflow-y-auto p-3 text-sm">
