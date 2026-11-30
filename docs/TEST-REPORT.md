@@ -314,3 +314,10 @@ python3 system-tests/system_suite.py     # 68 black-box checks (needs: pip insta
 - Catalogue narrowed to BYD (non-BYD trims hidden, kept for the petrol comparison via `reference=1`).
 - Fix: a transient `/auth/me` failure no longer logs the user out (only 401 does).
 - Results: vitest 81/81, i18n 919/919, journey 39/39, system suite 74/75 before the ANIM-01 fix (fix applied; re-run pending).
+
+## Batch 13 - Catalogue and customer-web extensions (F7-F9, accessibility pass)
+- New backend tests: `saved.test.js` (saving, ownership, limit of 20, price-drop alerts on price cut and promotion, alert switch, hourly job for a promotion that starts later, export and erasure, report access) and `catalogue-search.test.js` (multi-word search, Arabic and 3-letter fuel/body words, literal `%` and `_`, odd input, sort orders).
+- New frontend tests: `catalogue-extras.test.jsx` (comparison link, best value, differences only, copy link; save button for visitor, customer and staff; saved list with price change and alert switch; search box timing; recently viewed; Arabic labels).
+- The notification template test now also covers `price_drop` in English and Arabic.
+- `check-i18n.mjs` now also fails when a page or component hard-codes English in `aria-label`, `placeholder`, `title` or `alt`.
+- Results: RESULTS_PENDING
