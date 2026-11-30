@@ -8,13 +8,9 @@ import { photoFor } from '../components/CarImage.jsx';
 import BookTestDrive from '../components/BookTestDrive.jsx';
 import EnquiryForm from '../components/EnquiryForm.jsx';
 import { useCompare } from '../components/compare.jsx';
-<<<<<<< HEAD
-import { Badge, ErrorBox, Field, Input, Loading, Price, Select, Spinner } from '../components/ui.jsx';
-=======
 import { SaveButton } from '../components/Saved.jsx';
 import RecentlyViewed, { rememberViewed } from '../components/RecentlyViewed.jsx';
-import { Badge, ErrorBox, Field, Input, Loading, Notice, Price, Select, Spinner } from '../components/ui.jsx';
->>>>>>> origin/main
+import { Badge, ErrorBox, Field, Input, Loading, Price, Select, Spinner } from '../components/ui.jsx';
 import { Availability } from './Catalogue.jsx';
 import { EvSavings, LockBadge, PriceTrend } from '../components/Features.jsx';
 import { num, usd, usd2 } from '../utils.js';

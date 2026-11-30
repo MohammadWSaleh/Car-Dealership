@@ -5,12 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../api.js';
 import CarImage from '../components/CarImage.jsx';
 import { useCompare } from '../components/compare.jsx';
-<<<<<<< HEAD
-import { Loading } from '../components/ui.jsx';
-=======
 import { SaveButton } from '../components/Saved.jsx';
 import { Loading, useToast } from '../components/ui.jsx';
->>>>>>> origin/main
 import { Availability } from './Catalogue.jsx';
 import { cx, dmy, lbp, monthlyPayment, num, usd } from '../utils.js';
 

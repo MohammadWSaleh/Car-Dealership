@@ -1,11 +1,7 @@
 import { Children, createContext, isValidElement, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-<<<<<<< HEAD
-import { cx, errMsg, lbp, usd } from '../utils.js';
-=======
 import i18n from '../i18n/index.js';
-import { cx, dmy, errMsg, lbp, usd } from '../utils.js';
->>>>>>> origin/main
+import { cx, errMsg, lbp, usd } from '../utils.js';
 
 // Loading placeholder: grey bars instead of a bare "..." so the page does not jump when data arrives
 export const Spinner = () => <div role="status" aria-busy="true" aria-label={i18n.t('a11y.loading')} className="space-y-3 py-6" data-testid="skeleton"><div className="h-4 w-1/3 animate-pulse rounded bg-slate-200" /><div className="h-4 w-full animate-pulse rounded bg-slate-100" /><div className="h-4 w-5/6 animate-pulse rounded bg-slate-100" /><div className="h-4 w-2/3 animate-pulse rounded bg-slate-100" /></div>;
