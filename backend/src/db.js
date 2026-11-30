@@ -148,6 +148,10 @@ CREATE TABLE IF NOT EXISTS trade_ins(
   condition TEXT NOT NULL, est_low REAL NOT NULL, est_high REAL NOT NULL, name TEXT, phone TEXT, email TEXT, language TEXT DEFAULT 'en',
   status TEXT NOT NULL DEFAULT 'estimated' CHECK(status IN ('estimated','requested','offered')), offer_usd REAL, offer_valid_until TEXT, offered_by INTEGER, created_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS ix_trim_images ON trim_images(trim_id, position);
+CREATE TABLE IF NOT EXISTS saved_cars(
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), trim_id INTEGER NOT NULL REFERENCES trims(id),
+  price_at_save REAL NOT NULL, last_price REAL NOT NULL, alert INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, UNIQUE(user_id, trim_id));
+CREATE INDEX IF NOT EXISTS ix_saved_trim ON saved_cars(trim_id);
 CREATE INDEX IF NOT EXISTS ix_trims_filter ON trims(brand, body_type, fuel_type, price_usd);
 `;
 

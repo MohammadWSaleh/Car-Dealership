@@ -137,6 +137,7 @@ module.exports = function accounts(ctx) {
       contracts: db.prepare(`SELECT id,number,deal_id,total_usd,status,signed_at FROM contracts WHERE deal_id IN (${ph})`).all(...ids),
       messages: db.prepare('SELECT channel,kind,subject,body,created_at FROM outbox WHERE user_id = ?').all(userId),
       ev_checks: db.prepare('SELECT answers,result,created_at FROM ev_checks WHERE customer_id = ?').all(userId),
+      saved_cars: db.prepare('SELECT trim_id,price_at_save,alert,created_at FROM saved_cars WHERE user_id = ?').all(userId),
       owners_circle: db.prepare('SELECT card_number,referral_code,tier,credit_balance FROM memberships WHERE customer_id = ?').get(userId) || null,
       documents: db.prepare('SELECT id,kind,original_name,created_at FROM documents WHERE owner_user_id = ?').all(userId),
     };
@@ -148,6 +149,7 @@ module.exports = function accounts(ctx) {
       db.prepare("UPDATE test_drives SET name = 'Erased', phone = NULL, email = NULL WHERE customer_id = ?").run(userId);
       db.prepare("UPDATE chats SET contact = NULL WHERE customer_id = ?").run(userId);
       db.prepare('DELETE FROM ev_checks WHERE customer_id = ?').run(userId);
+      db.prepare('DELETE FROM saved_cars WHERE user_id = ?').run(userId);
       db.prepare('DELETE FROM outbox WHERE user_id = ?').run(userId);
       // deals with financial records keep the buyer name (invoice / contract integrity); all others are anonymised fully
       db.prepare(`UPDATE deals SET contact_name = 'Erased', contact_phone = NULL, contact_email = NULL, notes = NULL
@@ -156,7 +158,7 @@ module.exports = function accounts(ctx) {
       db.prepare("UPDATE users SET name = 'Erased user', email = ?, phone = NULL, password_hash = 'erased', active = 0, erased = 1, consent_marketing = 0 WHERE id = ?")
         .run(`erased-${userId}@erased.invalid`, userId);
     })();
-    return { erased: ['profile', 'contact details', 'uploaded documents', 'messages', 'EV checks'], retained };
+    return { erased: ['profile', 'contact details', 'uploaded documents', 'messages', 'EV checks', 'saved cars'], retained };
   }
   function completeDataRequest(requestId, adminId) {
     const row = db.prepare('SELECT * FROM data_requests WHERE id = ?').get(requestId);

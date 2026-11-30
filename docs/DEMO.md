@@ -25,3 +25,12 @@ Start the system (`cd backend && npm start`), open http://localhost:3000. Passwo
 | Trade-in estimate | `/trade-in` | "An instant range, then a consultant confirms a real offer valid for 7 days." |
 | QR pass and check-in | Book a test drive, then staff **Test drives** | "The customer shows the QR, the consultant checks them in; no paperwork." |
 | Order tracker | `customer@fsm.lb` -> order | "Every step, an estimated delivery date, and what the customer should bring on the day." |
+
+## Extra demo moments (catalogue and customer web)
+
+| What | Where | Say |
+|---|---|---|
+| Search in Arabic | `/cars`, type «كهربائية» or "byd suv" | "Search understands body and fuel words in both languages." |
+| Save a car, then cut its price | `customer@fsm.lb` taps the heart; `manager@fsm.lb` lowers the price; back to the customer: **Account → Saved cars** and **Privacy → Messages** | "Customers watch a car; the moment the fixed price drops they get a message in their language." |
+| Share a comparison | `/compare` → **Copy link**, open it in another browser; tick **Differences only**; **Print** | "One link shows the same three cars; the best value in each row is marked." |
+| Most saved cars | `manager@fsm.lb` → **Reports** | "Saved cars tell the sales manager which models people want before they ever ask for a quote." |
