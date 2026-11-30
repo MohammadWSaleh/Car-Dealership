@@ -16,6 +16,7 @@ module.exports = function catalogue(ctx) {
   const { db, auth, audit, settings, core } = ctx;
   const r = express.Router();
   const SM = auth.requireRole('sales_manager');
+  const priceAlerts = () => (ctx.jobs.priceAlerts ? ctx.jobs.priceAlerts() : 0); // registered by modules/saved.js
 
   // Photos (UX): public, not personal data, so they are stored unencrypted under uploads/photos
   const photoDir = path.join(ctx.config ? ctx.config.uploadDir : require('../config').uploadDir, 'photos');
@@ -199,6 +200,7 @@ module.exports = function catalogue(ctx) {
       db.prepare('INSERT INTO price_history(trim_id,old_price,new_price,changed_by,changed_at) VALUES(?,?,?,?,?)').run(t.id, t.price_usd, price, req.user.id, clock.iso());
       audit(req.user.id, 'price_change', 'trim', t.id, { old: t.price_usd, new: price }); // FR-ADM-04: "who changed this price?"
     })();
+    priceAlerts(); // customers who saved this car hear about a drop straight away
     res.json(serialize(core.getTrim(t.id)));
   });
   r.get('/catalogue/trims/:id/price-history', auth.staffOnly, (req, res) => {
@@ -214,11 +216,13 @@ module.exports = function catalogue(ctx) {
     const info = db.prepare(`INSERT INTO promotions(trim_id,title_en,title_ar,description_en,description_ar,promo_price_usd,starts_on,ends_on,active,created_by,created_at) VALUES(?,?,?,?,?,?,?,?,1,?,?)`)
       .run(b.trim_id || null, b.title_en, b.title_ar || null, b.description_en || null, b.description_ar || null, b.promo_price_usd ?? null, b.starts_on || null, b.ends_on || null, req.user.id, clock.iso());
     audit(req.user.id, 'promotion_publish', 'promotion', info.lastInsertRowid, b);
+    priceAlerts();
     res.status(201).json(db.prepare('SELECT * FROM promotions WHERE id = ?').get(info.lastInsertRowid));
   });
   r.delete('/catalogue/promotions/:id', SM, (req, res) => {
     db.prepare('UPDATE promotions SET active = 0 WHERE id = ?').run(req.params.id);
     audit(req.user.id, 'promotion_end', 'promotion', req.params.id);
+    priceAlerts(); // the price goes back up: remember it so only a new drop alerts
     res.json({ ok: true });
   });
   r.get('/catalogue/promotions-all', SM, (req, res) => res.json(db.prepare('SELECT * FROM promotions ORDER BY id DESC').all()));
