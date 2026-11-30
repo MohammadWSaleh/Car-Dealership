@@ -13,3 +13,4 @@ Thumbs.db
 system-tests/__pycache__/
 system-tests/shots/
 !docs/*.pdf
+!docs/openproject/*.pdf
