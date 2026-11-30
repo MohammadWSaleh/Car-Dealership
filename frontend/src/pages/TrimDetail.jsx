@@ -8,6 +8,7 @@ import { photoFor } from '../components/CarImage.jsx';
 import BookTestDrive from '../components/BookTestDrive.jsx';
 import EnquiryForm from '../components/EnquiryForm.jsx';
 import { useCompare } from '../components/compare.jsx';
+import { SaveButton } from '../components/Saved.jsx';
 import { Badge, ErrorBox, Field, Input, Loading, Notice, Price, Select, Spinner } from '../components/ui.jsx';
 import { Availability } from './Catalogue.jsx';
 import { EvSavings, LockBadge, PriceTrend } from '../components/Features.jsx';
@@ -71,7 +72,7 @@ export default function TrimDetail() {
             <div><LockBadge days={7} /></div>
             <div className="grid gap-2 text-xs sm:grid-cols-2"><div><b>{t('detail.includes')}</b><ul className="list-disc ps-4">{x.price_includes.map((i) => <li key={i}>{i}</li>)}</ul></div><div><b>{t('detail.excludes')}</b><ul className="list-disc ps-4">{x.price_excludes.map((i) => <li key={i}>{i}</li>)}</ul></div></div>
             <div><Availability a={x.availability} /></div></div>
-          <button className={cmp.ids.includes(x.id) ? 'btn-secondary' : 'btn-primary'} onClick={() => cmp.toggle(x.id)} disabled={!cmp.ids.includes(x.id) && cmp.full}>{cmp.ids.includes(x.id) ? t('detail.remove_compare') : t('detail.add_compare')}</button>
+          <div className="flex flex-wrap gap-2"><button className={cmp.ids.includes(x.id) ? 'btn-secondary' : 'btn-primary'} onClick={() => cmp.toggle(x.id)} disabled={!cmp.ids.includes(x.id) && cmp.full}>{cmp.ids.includes(x.id) ? t('detail.remove_compare') : t('detail.add_compare')}</button><SaveButton trim={x} /></div>
         </div></div>
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="card"><h2 className="mb-3 font-bold">{t('detail.specs')}</h2><dl className="divide-y text-sm">{SpecRows({ trim: x }).map(([k, v]) => <div key={k} className="flex justify-between py-2"><dt className="text-slate-500">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl></div>

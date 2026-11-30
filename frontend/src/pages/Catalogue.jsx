@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../api.js';
 import CarImage from '../components/CarImage.jsx';
 import { useCompare } from '../components/compare.jsx';
+import { SaveButton } from '../components/Saved.jsx';
 import { Badge, Field, Input, Loading, Price, Select } from '../components/ui.jsx';
 import { dmy, monthlyPayment, usd } from '../utils.js';
 
@@ -29,7 +30,7 @@ export function TrimCard({ trim, monthly, dim, studio }) {
   const { t } = useTranslation(); const cmp = useCompare(); const on = cmp.ids.includes(trim.id);
   return (
     <div className={`card card-hover group flex flex-col overflow-hidden p-0 transition-opacity sm:p-0 ${dim ? 'opacity-70' : ''}`}>
-      <Link to={`/cars/${trim.id}`} onPointerEnter={() => qc && prefetchers.trim(qc, trim.id)} onFocus={() => qc && prefetchers.trim(qc, trim.id)} className={`relative block overflow-hidden ${studio ? 'bg-white' : 'bg-slate-800'}`} aria-label={`${trim.brand} ${trim.model}`}>{studio ? <StudioPhoto trim={trim} className="aspect-[16/10] w-full transition duration-500 group-hover:scale-[1.04]" /> : <CarImage trim={trim} className="aspect-[16/10] w-full transition duration-500 group-hover:scale-[1.04]" />}{trim.promotion && <span className="absolute start-3 top-3"><Badge tone="red">{t('catalogue.offer')}</Badge></span>}</Link>
+      <div className="relative"><Link to={`/cars/${trim.id}`} onPointerEnter={() => qc && prefetchers.trim(qc, trim.id)} onFocus={() => qc && prefetchers.trim(qc, trim.id)} className={`relative block overflow-hidden ${studio ? 'bg-white' : 'bg-slate-800'}`} aria-label={`${trim.brand} ${trim.model}`}>{studio ? <StudioPhoto trim={trim} className="aspect-[16/10] w-full transition duration-500 group-hover:scale-[1.04]" /> : <CarImage trim={trim} className="aspect-[16/10] w-full transition duration-500 group-hover:scale-[1.04]" />}{trim.promotion && <span className="absolute start-3 top-3"><Badge tone="red">{t('catalogue.offer')}</Badge></span>}</Link><span className="absolute end-3 top-3"><SaveButton trim={trim} floating /></span></div>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div><Link to={`/cars/${trim.id}`} className="font-bold hover:text-brand-700">{trim.brand} {trim.model}</Link><div className="text-sm text-slate-500">{trim.name} · {t(`fuel.${trim.fuel_type}`)}</div></div>
         <div className="flex flex-wrap items-center gap-2"><Price usd={trim.price_usd} lbp={trim.price_lbp} /></div>
