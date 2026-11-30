@@ -1,5 +1,5 @@
 const clock = require('../clock');
-const { dmy, usd } = require('../util');
+const { usd } = require('../util');
 
 // FR-NOT-01 / FR-NOT-02. Messages go to a simulated outbox (email or WhatsApp, per the user's preference, in the user's
 // language). A real provider can be plugged in at `deliver()` without touching any module (system evolution, Table 26).
@@ -75,6 +75,10 @@ const T = {
   tradein_offer: {
     en: (p) => ({ subject: 'Your trade-in offer', body: `We offer ${usd(p.offer)} for your ${p.vehicle}. The offer is valid until ${p.valid_until}.` }),
     ar: (p) => ({ subject: 'عرض استبدال سيارتك', body: `نعرض ${usd(p.offer)} مقابل سيارتك ${p.vehicle}. العرض صالح حتى ${p.valid_until}.` }),
+  },
+  price_drop: {
+    en: (p) => ({ subject: `Price drop: ${p.car}`, body: `Good news: the ${p.car} you saved is now ${usd(p.new_price)} instead of ${usd(p.old_price)} (${usd(p.saving)} less). Ask for a quotation to lock this price for ${p.lock_days} days.` }),
+    ar: (p) => ({ subject: `انخفاض السعر: ${p.car}`, body: `خبر سار: سعر ${p.car} الذي حفظته أصبح ${usd(p.new_price)} بدلاً من ${usd(p.old_price)} (أقل بـ ${usd(p.saving)}). اطلب عرض سعر لتثبيت هذا السعر لمدة ${p.lock_days} أيام.` }),
   },
   exception_decided: {
     en: (p) => ({ subject: 'Exception request decided', body: `Your exception request "${p.description}" was ${p.status}. ${p.reason || ''}` }),

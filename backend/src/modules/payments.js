@@ -2,7 +2,7 @@ const express = require('express');
 const { stringify } = require('csv-stringify/sync');
 const clock = require('../clock');
 const pdf = require('../services/pdf');
-const { bad, conflict, notFound, forbidden, required, round2, dmy } = require('../util');
+const { bad, conflict, notFound, forbidden, required, round2 } = require('../util');
 
 // FR-PAY-01..08
 const METHODS = ['cash', 'bank_transfer', 'cheque', 'card'];
@@ -97,7 +97,7 @@ module.exports = function payments(ctx) {
       rows = db.prepare(`SELECT p.receipt_number, substr(p.created_at,1,10) date, d.contact_name customer, p.kind, p.method, p.currency, p.amount, p.exchange_rate, p.amount_usd, p.reference, p.status
         FROM payments p JOIN deals d ON d.id = p.deal_id WHERE p.created_at >= ? AND p.created_at <= ? ORDER BY p.id`).all(from, to);
     }
-    const csv = stringify(rows, { header: true, columns: rows.length ? Object.keys(rows[0]) : (type === 'invoices' ? ['invoice_number', 'date', 'customer', 'net_usd', 'vat_rate', 'vat_amount', 'total_usd'] : ['receipt_number', 'date', 'customer', 'kind', 'method', 'currency', 'amount', 'exchange_rate', 'amount_usd', 'reference', 'status']) });
+    const csv = stringify(rows, { header: true, escape_formulas: true, columns: rows.length ? Object.keys(rows[0]) : (type === 'invoices' ? ['invoice_number', 'date', 'customer', 'net_usd', 'vat_rate', 'vat_amount', 'total_usd'] : ['receipt_number', 'date', 'customer', 'kind', 'method', 'currency', 'amount', 'exchange_rate', 'amount_usd', 'reference', 'status']) });
     res.type('text/csv').set('Content-Disposition', `attachment; filename="${type}.csv"`).send(csv);
   });
   r.get('/payments/:id/receipt.pdf', auth.requireRole(), async (req, res) => {

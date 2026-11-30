@@ -2,7 +2,7 @@ const express = require('express');
 const calc = require('../services/calc');
 const clock = require('../clock');
 const pdf = require('../services/pdf');
-const { bad, conflict, notFound, forbidden, required, isEmail, round2, dmy, ymd, parseJson } = require('../util');
+const { bad, conflict, notFound, forbidden, required, isEmail, dmy, ymd, parseJson } = require('../util');
 
 // FR-DEAL-01..08 : leads, quotations, exceptions, stages, contracts
 const TERMS = [

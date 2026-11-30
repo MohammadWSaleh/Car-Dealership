@@ -21,7 +21,7 @@ const READERS = {
   signed_handover: ['sales_consultant', 'sales_manager', 'delivery_coordinator', 'general_manager'],
 };
 
-module.exports = function docsService({ db, config }) {
+module.exports = function docsService({ db, config, audit }) {
   fs.mkdirSync(config.uploadDir, { recursive: true });
   const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_BYTES, files: 1 } });
 
@@ -50,12 +50,19 @@ module.exports = function docsService({ db, config }) {
   function canRead(user, doc) {
     if (!user) return false;
     if (doc.owner_user_id && doc.owner_user_id === user.id) return true;
-    return (READERS[doc.kind] || []).includes(user.role);
+    if (!(READERS[doc.kind] || []).includes(user.role)) return false;
+    // a consultant needs the licence scan only while the test drive is still ahead of them; managers keep access for disputes
+    if (doc.kind === 'license' && user.role === 'sales_consultant' && doc.test_drive_id) {
+      const td = db.prepare('SELECT status FROM test_drives WHERE id = ?').get(doc.test_drive_id);
+      return !!td && td.status === 'booked';
+    }
+    return true;
   }
   function read(user, id) {
     const doc = db.prepare('SELECT * FROM documents WHERE id = ?').get(id);
     if (!doc) throw notFound('Document');
     if (!canRead(user, doc)) throw forbidden();
+    if (audit && !(doc.owner_user_id && doc.owner_user_id === user.id) && ['license', 'identity'].includes(doc.kind)) audit(user.id, 'document_read', 'document', doc.id, { kind: doc.kind });
     return { doc, buffer: decrypt(fs.readFileSync(path.join(config.uploadDir, doc.path))) };
   }
   function remove(docId) {

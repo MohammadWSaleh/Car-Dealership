@@ -6,7 +6,7 @@ beforeAll(async () => { t = makeApp(); S = await staff(t); });
 describe('Catalogue (FR-CAT)', () => {
   it('FR-CAT-01 public catalogue lists all trims without login, with specs and photo field', async () => {
     const r = await t.pub.get('/catalogue/trims'); expect(r.status).toBe(200);
-    expect(r.body.length).toBe(15);
+    expect(r.body.length).toBe(t.ctx.db.prepare('SELECT COUNT(*) n FROM trims').get().n); expect(r.body.length).toBeGreaterThanOrEqual(15);
     expect(r.body[0]).toHaveProperty('specs'); expect(r.body[0]).toHaveProperty('image_url');
     expect((await t.pub.get('/catalogue/trims/' + r.body[0].id)).body.specs.engine).toBeTruthy();
   });
@@ -17,7 +17,9 @@ describe('Catalogue (FR-CAT)', () => {
     expect((await q('body_type=sedan')).every((x) => x.body_type === 'sedan')).toBe(true);
     const mid = await q('min_price=30000&max_price=40000'); expect(mid.length).toBeGreaterThan(0);
     expect(mid.every((x) => x.price_usd >= 30000 && x.price_usd <= 40000)).toBe(true);
-    const combo = await q('brand=BYD&fuel_type=electric&max_price=36000'); expect(combo.map((x) => x.model)).toEqual(['Atto 3']);
+    const combo = await q('brand=BYD&fuel_type=electric&max_price=36000'); expect(combo.length).toBeGreaterThan(0);
+    expect(combo.every((x) => x.brand === 'BYD' && x.fuel_type === 'electric' && x.price_usd <= 36000)).toBe(true);
+    expect(combo.map((x) => x.model)).toEqual(expect.arrayContaining(['Atto 3', 'Dolphin']));
     expect(await q('brand=Toyota&fuel_type=electric')).toEqual([]);
   });
   it('FR-CAT-03 one final USD price with LBP equivalent and availability; price follows the exchange rate', async () => {

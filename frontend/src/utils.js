@@ -17,6 +17,9 @@ export function dmy(v, withTime = false) {
   const p = (x) => String(x).padStart(2, '0'); const base = `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
   return dg(withTime ? `${base} ${p(d.getHours())}:${p(d.getMinutes())}` : base);
 }
+// arrows inside text follow the reading direction (Arabic reads right to left, so "next" points left)
+export const fwd = () => (i18n.language === 'ar' ? '←' : '→');
+export const back = () => (i18n.language === 'ar' ? '→' : '←');
 export const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const cx = (...a) => a.filter(Boolean).join(' ');
 export const STAFF_ROLES = ['sales_consultant', 'sales_manager', 'general_manager', 'accountant', 'delivery_coordinator', 'administrator'];

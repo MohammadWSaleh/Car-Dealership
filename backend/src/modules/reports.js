@@ -1,6 +1,6 @@
 const express = require('express');
 const clock = require('../clock');
-const { round2, bad } = require('../util');
+const { round2 } = require('../util');
 
 // FR-REP-01..05 : all figures are computed from live data
 module.exports = function reports(ctx) {

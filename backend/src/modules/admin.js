@@ -8,7 +8,7 @@ const ROLES = ['customer', 'sales_consultant', 'sales_manager', 'general_manager
 const COMMERCIAL_KEYS = ['default_interest', 'finder_term_months', 'finder_down_percent', 'tradein_base_small', 'tradein_base_sedan', 'tradein_base_suv', 'tradein_base_premium', 'tradein_age_percent', 'tradein_range_percent', 'tradein_offer_days', 'eta_stock_days', 'eta_order_days', 'fuel_price_usd_per_l', 'electricity_usd_per_kwh', 'referral_credit_usd'];
 
 module.exports = function admin(ctx) {
-  const { db, auth, audit, notify, settings, config } = ctx;
+  const { db, auth, audit, settings, config } = ctx;
   const r = express.Router();
   const ADM = auth.requireRole('administrator');
   const userRow = (u) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, role: u.role, active: !!u.active, language: u.language, locked_until: u.locked_until, created_at: u.created_at });
@@ -63,7 +63,7 @@ module.exports = function admin(ctx) {
     const u = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id); if (!u) throw notFound('User');
     const pw = (req.body || {}).password;
     if (typeof pw !== 'string' || pw.length < 8) throw bad('weak_password', 'Password must be at least 8 characters');
-    db.prepare('UPDATE users SET password_hash = ?, failed_logins = 0, locked_until = NULL WHERE id = ?').run(auth.hash(pw), u.id);
+    db.prepare('UPDATE users SET password_hash = ?, failed_logins = 0, locked_until = NULL, token_version = token_version + 1 WHERE id = ?').run(auth.hash(pw), u.id);
     audit(req.user.id, 'password_reset', 'user', u.id);
     res.json({ ok: true });
   });
