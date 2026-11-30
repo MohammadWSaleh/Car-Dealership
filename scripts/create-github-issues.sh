@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
 # Run once, from the repo root, after `gh auth login` and after the repo exists.
 # Usage: scripts/create-github-issues.sh OWNER/REPO
-# Replace the five usernames below first.
+# FIRST replace the five GitHub usernames below with each member's real username,
+# otherwise every issue is assigned to one person and Phase IV needs each member's own work.
 set -euo pipefail
 R="${1:?usage: $0 OWNER/REPO}"
-WAJIH="MohammadWSaleh"; BADIH="MohammadWSaleh"; MUSTAFA="MohammadWSaleh"; MARIAM="MohammadWSaleh"; ALI="MohammadWSaleh"
+WAJIH="MohammadWSaleh"; BADIH="Badihhalabi"; MUSTAFA="mustafakassemhammoud"; MARIAM="mariamabadi"; ALI="Aelh222"
+for u in "$WAJIH" "$BADIH" "$MUSTAFA" "$MARIAM" "$ALI"; do
+  case "$u" in CHANGE-ME-*) echo "Edit the five usernames at the top of $0 first." >&2; exit 1;; esac
+done
+if [ "$(printf '%s\n' "$WAJIH" "$BADIH" "$MUSTAFA" "$MARIAM" "$ALI" | sort -u | wc -l)" -ne 5 ]; then
+  echo "The five usernames must all be different." >&2; exit 1
+fi
 
 gh label create feature -R "$R" -c 1558c7 -f >/dev/null
 gh label create bug -R "$R" -c d73a4a -f >/dev/null
