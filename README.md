@@ -20,7 +20,7 @@ Browser ──HTTPS──> (Caddy, optional) ──> Node 22 + Express 5  ──
 | Frontend | React 18, Vite, React Router, TanStack Query, i18next, Tailwind CSS, Recharts |
 | Tests | Vitest + Supertest (backend, 164 tests), Vitest + Testing Library (frontend, 61 tests), Playwright (system suite) |
 
-Backend modules (`backend/src/modules`): accounts, catalogue, testdrives, assistant, ev, deals, payments, inventory, delivery, ownerscircle, reports, admin. Business rules shared by modules live in `services/core.js`.
+Backend modules (`backend/src/modules`): accounts, catalogue, saved, testdrives, assistant, ev, deals, payments, inventory, delivery, ownerscircle, reports, admin. Business rules shared by modules live in `services/core.js`.
 
 ## Run it
 
@@ -80,6 +80,9 @@ A backup runs every day (SQLite online backup, 14 kept) and on demand under **Ba
 | F4 Trade-in estimate | `/trade-in`, staff **Trade-ins** | Instant value range from a formula with staff-set values; a consultant confirms an offer valid for a set number of days |
 | F5 QR test-drive pass | Booking confirmation, staff **Test drives** | QR code with the booking code; staff check the customer in by scanning (where the browser supports it) or typing the code |
 | F6 Smart order tracker | Customer order page | Steps with dates, estimated delivery date, delivery-day preparation and checklist, one notification per stage |
+| F7 Saved cars and price-drop alerts | Heart on every car, **Account → Saved cars**, staff **Reports** | Customers save cars and get a message in their language when the fixed price drops; managers see the most saved cars |
+| F8 Shareable comparison | `/compare?ids=…` | Copy a link to the same comparison, show differences only, best value marked per row, clean print |
+| F9 Catalogue search | `/cars` | Search by brand, model, trim, or body/fuel words in English or Arabic; sort by range or newest; recently viewed cars |
 
 ## Where things are
 
