@@ -7,6 +7,9 @@ const clock = require('./clock');
 
 const PASSWORD = 'Fsm@2026!';
 const COLORS = ['White', 'Black', 'Silver', 'Blue', 'Red', 'Grey'];
+// each BYD model is offered in four colours, Black always among them
+const BYD_COLORS = { 'Atto 3': ['Black', 'White', 'Blue', 'Grey'], Tang: ['Black', 'White', 'Grey', 'Silver'], Han: ['Black', 'White', 'Silver', 'Blue'], Dolphin: ['Black', 'White', 'Blue', 'Red'], Seal: ['Black', 'White', 'Blue', 'Grey'] };
+const colorsOf = (brand, model) => (brand === 'BYD' && BYD_COLORS[model]) || COLORS;
 const day = 86400000;
 
 const TRIMS = [
@@ -54,7 +57,7 @@ function seedBase(ctx) {
   const insTrim = db.prepare(`INSERT INTO trims(brand,model,name,body_type,fuel_type,price_usd,specs,colors,range_km,battery_kwh,l_per_100km,kwh_per_100km,description_en,description_ar) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
   const trimIds = {};
   TRIMS.forEach((t) => {
-    const id = insTrim.run(t[0], t[1], t[2], t[3], t[4], t[5], JSON.stringify(t[10]), JSON.stringify(COLORS), t[6], t[7], t[8], t[9], t[11], t[12]).lastInsertRowid;
+    const id = insTrim.run(t[0], t[1], t[2], t[3], t[4], t[5], JSON.stringify(t[10]), JSON.stringify(colorsOf(t[0], t[1])), t[6], t[7], t[8], t[9], t[11], t[12]).lastInsertRowid;
     trimIds[`${t[0]} ${t[1]} ${t[2]}`] = id;
     db.prepare('INSERT INTO price_history(trim_id,old_price,new_price,changed_by,changed_at) VALUES(?,?,?,?,?)').run(id, null, t[5], ids.manager, now.toISOString());
   });
@@ -69,9 +72,9 @@ function seedBase(ctx) {
   const keys = Object.keys(trimIds);
   keys.forEach((k, i) => {
     insCar.run(vin(), trimIds[k], 'White', 'in_stock', null, ago(200), 1);
-    const stock = [4, 3, 3, 2, 3, 2, 2, 3, 1, 5, 3, 2, 1, 2, 1, 4, 3, 3, 2, 3][i];
-    for (let s = 0; s < stock; s++) insCar.run(vin(), trimIds[k], COLORS[(i + s) % COLORS.length], 'in_stock', null, ago(s === 0 && i % 5 === 0 ? 120 : 3 + s * 9 + i), 0);
-    if ([1, 6, 8, 11].includes(i)) insCar.run(vin(), trimIds[k], COLORS[(i + 2) % COLORS.length], 'in_transit', ymd(10 + i), null, 0);
+    const stock = [4, 3, 3, 2, 3, 2, 2, 3, 1, 5, 3, 2, 1, 2, 1, 4, 3, 3, 2, 3][i]; const pal = colorsOf(TRIMS[i][0], TRIMS[i][1]);
+    for (let s = 0; s < stock; s++) insCar.run(vin(), trimIds[k], pal[(i + s) % pal.length], 'in_stock', null, ago(s === 0 && i % 5 === 0 ? 120 : 3 + s * 9 + i), 0);
+    if ([1, 6, 8, 11].includes(i)) insCar.run(vin(), trimIds[k], pal[(i + 2) % pal.length], 'in_transit', ymd(10 + i), null, 0);
     if ([12, 13].includes(i)) insCar.run(vin(), trimIds[k], 'Blue', 'in_transit', ymd(25 + i), null, 0);
   });
   db.prepare("INSERT INTO promotions(trim_id,title_en,title_ar,description_en,description_ar,promo_price_usd,starts_on,ends_on,active,created_by,created_at) VALUES(?,?,?,?,?,?,?,?,1,?,?)")
@@ -211,10 +214,15 @@ function ensureBydCatalogue(ctx) {
   let n = db.prepare('SELECT COUNT(*) c FROM cars').get().c + 1000; const vin = () => `FSM2${String(++n).padStart(8, '0')}K`;
   db.transaction(() => {
     TRIMS.filter((t) => t[0] === 'BYD' && !have.has(`${t[1]} ${t[2]}`)).forEach((t, i) => {
-      const id = insTrim.run(t[0], t[1], t[2], t[3], t[4], t[5], JSON.stringify(t[10]), JSON.stringify(COLORS), t[6], t[7], t[8], t[9], t[11], t[12]).lastInsertRowid;
+      const id = insTrim.run(t[0], t[1], t[2], t[3], t[4], t[5], JSON.stringify(t[10]), JSON.stringify(colorsOf(t[0], t[1])), t[6], t[7], t[8], t[9], t[11], t[12]).lastInsertRowid;
       if (mgr) db.prepare('INSERT INTO price_history(trim_id,old_price,new_price,changed_by,changed_at) VALUES(?,?,?,?,?)').run(id, null, t[5], mgr.id, now.toISOString());
       insCar.run(vin(), id, 'White', 'in_stock', null, new Date(now.getTime() - 200 * day).toISOString(), 1);
-      for (let s = 0; s < 3; s++) insCar.run(vin(), id, COLORS[(i + s) % COLORS.length], 'in_stock', null, new Date(now.getTime() - (3 + s * 9) * day).toISOString(), 0);
+      const pal = colorsOf(t[0], t[1]); for (let s = 0; s < 3; s++) insCar.run(vin(), id, pal[(i + s) % pal.length], 'in_stock', null, new Date(now.getTime() - (3 + s * 9) * day).toISOString(), 0);
+    });
+    // existing BYD trims: four colours each; unsold stock in a retired colour is repainted into the new set (sold and reserved cars keep theirs)
+    db.prepare("SELECT id, model FROM trims WHERE brand = 'BYD'").all().forEach((tr) => {
+      const pal = colorsOf('BYD', tr.model); db.prepare('UPDATE trims SET colors = ? WHERE id = ?').run(JSON.stringify(pal), tr.id);
+      db.prepare("SELECT id, color FROM cars WHERE trim_id = ? AND status IN ('in_stock','in_transit') AND is_demo = 0").all(tr.id).filter((c) => !pal.includes(c.color)).forEach((c, j) => db.prepare('UPDATE cars SET color = ? WHERE id = ?').run(pal[j % pal.length], c.id));
     });
     hideNonBydCars(db);
   })();
