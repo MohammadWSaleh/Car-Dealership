@@ -22,9 +22,9 @@ Details and requirement IDs per member: [`docs/TEAM-PLAN.md`](docs/TEAM-PLAN.md)
 
 | Catalogue with monthly-budget slider | Car page |
 |---|---|
-| ![Catalogue](docs/screenshots/catalogue.png) | ![Car page](docs/screenshots/car-detail.png) |
+| ![Catalogue](docs/catalogue.png) | ![Car page](docs/car-detail.png) |
 | **Arabic (right-to-left)** | **Staff console (sales manager)** |
-| ![Arabic home page](docs/screenshots/home-arabic.png) | ![Staff dashboard](docs/screenshots/staff-dashboard.png) |
+| ![Arabic home page](docs/home-arabic.png) | ![Staff dashboard](docs/staff-dashboard.png) |
 
 A web platform for a new-car dealership in Lebanon: fixed non-negotiable USD prices (with LBP equivalent), live availability, test-drive booking, deposits and contracts, delivery workflow, Owners Circle loyalty programme. Arabic (right-to-left) and English. All **70 functional** and **15 non-functional** requirements of the Phase III SRS are implemented — see `docs/TRACEABILITY.md`.
 
@@ -52,7 +52,7 @@ Requirements: **Node 22 or newer** and Git. Nothing else to install (the databas
 
 ```bash
 git clone https://github.com/MohammadWSaleh/Car-Dealership.git
-cd REPO
+cd Car-Dealership
 ```
 
 ```bash
@@ -81,7 +81,7 @@ Development with hot reload: run `npm run dev` in `backend` (port 3000) and `npm
 ```bash
 cd backend  && npm test             # 214 tests; names start with the requirement ID, e.g. npm test -- -t "FR-PAY-04"
 cd backend  && npm run loadtest     # NFR-PERF-01: 50 users, p95 under 3 s (starts its own server; or set `BASE_URL` to test a running one)
-cd frontend && npm test             # formats, language switch, translated status badges
+cd frontend && npm test             # 100 tests: helpers, API client, language switch, components and pages
 cd frontend && node scripts/check-i18n.mjs   # every text key exists in English and Arabic
 ```
 
