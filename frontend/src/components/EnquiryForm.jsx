@@ -6,7 +6,7 @@ import { Field, Input, Notice, Textarea, useAction } from './ui.jsx';
 
 // FR-DEAL-01: an enquiry from the website form becomes a lead; FR-OC-03: an optional referral code
 export default function EnquiryForm({ trimId, referral = '' }) {
-  const { t, i18n } = useTranslation(); const { user } = useAuth(); const [run, busy] = useAction(); const [done, setDone] = useState(false);
+  const { t, i18n } = useTranslation(); const { user: account } = useAuth(); const user = account?.role === 'customer' ? account : null; const [run, busy] = useAction(); const [done, setDone] = useState(false);
   const [f, setF] = useState({ name: '', email: '', phone: '', message: '', referral_code: referral, consent_data: false, consent_marketing: false });
   if (done) return <Notice tone="ok">{t('enquiry.sent')}</Notice>;
   const submit = async (e) => { e.preventDefault(); const r = await run(() => api.post('/leads', { ...f, trim_id: trimId, language: i18n.language, referral_code: f.referral_code || undefined })); if (r) setDone(true); };

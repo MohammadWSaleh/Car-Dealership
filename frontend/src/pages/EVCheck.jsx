@@ -8,7 +8,7 @@ import { usd } from '../utils.js';
 
 // FR-EV-01..03
 export default function EVCheck() {
-  const { t, i18n } = useTranslation(); const { user } = useAuth(); const [run, busy] = useAction();
+  const { t, i18n } = useTranslation(); const { user: account } = useAuth(); const user = account?.role === 'customer' ? account : null; const [run, busy] = useAction();
   const [a, setA] = useState({ daily_km: 40, parking: 'private_garage', home_charging: 'true', power_source: 'grid', budget_usd: 45000 });
   const [res, setRes] = useState(null); const [contact, setContact] = useState({ name: '', email: '', phone: '', consent_data: false }); const [sent, setSent] = useState(false);
   const submit = async (e) => { e.preventDefault(); const r = await run(() => api.post('/ev/check', { ...a, daily_km: Number(a.daily_km), budget_usd: Number(a.budget_usd), home_charging: a.home_charging === 'true', lang: i18n.language })); if (r) { setRes(r); setSent(false); } };

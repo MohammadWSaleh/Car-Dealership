@@ -16,15 +16,15 @@ export function OfferBadge({ r }) {
 }
 // F4: instant trade-in estimate; a consultant confirms a real offer after seeing the car
 export default function TradeIn() {
-  const { t, i18n } = useTranslation(); const { user } = useAuth(); const [run, busy] = useAction(); const year = new Date().getFullYear();
+  const { t, i18n } = useTranslation(); const { user } = useAuth(); const isCustomer = user?.role === 'customer'; const [run, busy] = useAction(); const year = new Date().getFullYear();
   const [f, setF] = useState({ segment: 'sedan', brand: '', model: '', year, mileage_km: 60000, condition: 'good' });
   const [c, setC] = useState({ name: '', email: '', phone: '', consent_data: false }); const [res, setRes] = useState(null); const [asked, setAsked] = useState(false);
   const mine = useQuery({ queryKey: ['tradein-mine'], queryFn: () => api.get('/tradein/mine'), enabled: user?.role === 'customer' });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const estimate = async (e) => { e.preventDefault(); const r = await run(() => api.post('/tradein/estimate', { ...f, year: Number(f.year), mileage_km: Number(f.mileage_km), lang: i18n.language })); if (r) { setRes(r); setAsked(false); } };
   const ask = async (e) => {
-    e.preventDefault(); const body = { ...f, year: Number(f.year), mileage_km: Number(f.mileage_km), send_to_consultant: true, lang: i18n.language, ...(user ? {} : c) };
-    const r = await run(() => api.post('/tradein/estimate', body), t('tradein.sent')); if (r) { setRes(r); setAsked(true); mine.refetch && user && mine.refetch(); }
+    e.preventDefault(); const body = { ...f, year: Number(f.year), mileage_km: Number(f.mileage_km), send_to_consultant: true, lang: i18n.language, ...(isCustomer ? {} : c) };
+    const r = await run(() => api.post('/tradein/estimate', body), t('tradein.sent')); if (r) { setRes(r); setAsked(true); mine.refetch && isCustomer && mine.refetch(); }
   };
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -42,7 +42,7 @@ export default function TradeIn() {
         <div className="text-xs font-semibold uppercase tracking-wide text-brand-700">{t('tradein.range')}</div>
         <div className="text-3xl font-extrabold text-brand-700">{usd(res.est_low)} – {usd(res.est_high)}</div>
         <p className="text-xs text-slate-600">{t('tradein.note')}</p>
-        {res.status === 'estimated' && !asked && (user ? <button className="btn-primary" disabled={busy} onClick={ask}>{t('tradein.ask')}</button> :
+        {res.status === 'estimated' && !asked && (isCustomer ? <button className="btn-primary" disabled={busy} onClick={ask}>{t('tradein.ask')}</button> :
           <form onSubmit={ask} className="grid gap-3 rounded-lg bg-slate-100 p-3 sm:grid-cols-2">
             <Field label={t('form.name')}><Input required value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} /></Field>
             <Field label={t('form.phone')}><Input type="tel" value={c.phone} onChange={(e) => setC({ ...c, phone: e.target.value })} /></Field>
