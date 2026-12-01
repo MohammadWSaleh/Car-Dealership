@@ -30,8 +30,14 @@ export const api = {
   upload: (p, file, fields = {}, method = 'POST') => { const f = new FormData(); Object.entries(fields).forEach(([k, v]) => v !== undefined && v !== null && f.append(k, v)); if (file) f.append('file', file); return request(method, p, { form: f }); },
   // download a protected file (PDF / CSV) and open or save it
   async open(path, filename) {
-    const res = await request('GET', path, { raw: true }); const blob = await res.blob(); const url = URL.createObjectURL(blob);
-    if (filename) { const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); } else window.open(url, '_blank');
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    // the tab is opened first, inside the click, because browsers (Safari, popup blockers) refuse a tab opened after the download finished
+    const tab = filename ? null : window.open('', '_blank');
+    try {
+      const res = await request('GET', path, { raw: true }); const blob = await res.blob(); const url = URL.createObjectURL(blob);
+      if (tab) tab.location.href = url;
+      else { const a = document.createElement('a'); a.href = url; a.download = filename || (blob.type.includes('pdf') ? 'document.pdf' : 'document'); document.body.appendChild(a); a.click(); a.remove(); }
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (e) { if (tab) tab.close(); throw e; }
   },
+
 };

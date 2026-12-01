@@ -5,7 +5,7 @@ import { useAuth } from '../auth.jsx';
 
 // FR-VA-01..04: automated assistant on public pages (always online, Arabic and English)
 export default function ChatWidget() {
-  const { t, i18n } = useTranslation(); const { user } = useAuth();
+  const { t, i18n } = useTranslation(); const { user: account } = useAuth(); const user = account?.role === 'customer' ? account : null;
   const [open, setOpen] = useState(false); const [msgs, setMsgs] = useState([]); const [text, setText] = useState(''); const [sid, setSid] = useState(() => { try { return sessionStorage.getItem('fsm_chat'); } catch { return null; } });
   const [options, setOptions] = useState([]); const [needsContact, setNeedsContact] = useState(false); const [pending, setPending] = useState(null); const [contact, setContact] = useState({ name: '', email: '', phone: '' }); const [busy, setBusy] = useState(false);
   const end = useRef(null);

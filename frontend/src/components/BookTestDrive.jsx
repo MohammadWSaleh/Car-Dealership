@@ -11,7 +11,7 @@ import { dmy, ymd } from '../utils.js';
 // FR-TD-01 / FR-TD-04 / NFR-USA-03: the nearest free slot is already selected; a visitor only adds contact details and presses Book.
 // "Choose another time" opens the date and time pickers.
 export default function BookTestDrive({ trim }) {
-  const { t } = useTranslation(); const { user } = useAuth(); const [run, busy] = useAction();
+  const { t } = useTranslation(); const { user: account } = useAuth(); const user = account?.role === 'customer' ? account : null; const [run, busy] = useAction();
   const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return d; }).filter((d) => d.getDay() !== 0);
   const [date, setDate] = useState(ymd(days[0])); const [slot, setSlot] = useState(null); const [done, setDone] = useState(null); const [other, setOther] = useState(false); const [auto, setAuto] = useState(true);
   const nearest = useQueries({ queries: days.slice(0, 6).map((d) => ({ queryKey: ['slots', trim.id, ymd(d)], queryFn: () => api.get(`/testdrives/slots?trim_id=${trim.id}&date=${ymd(d)}`) })) });

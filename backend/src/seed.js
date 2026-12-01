@@ -181,6 +181,24 @@ async function seedScenarios({ app, ctx }, base) {
   await call('POST', '/assistant/chat', { body: { session_id: chat2.session_id, message: 'Maged Ibrahim maged@example.com', lang: 'en' } });
   await call('POST', '/assistant/chat', { body: { message: 'ما سعر تويوتا كورولا؟', lang: 'ar' } });
 
+  // F. data for the demo guide, so that every demo step has something to show
+  const pad2 = (x) => String(x).padStart(2, '0'); const localYmd = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  async function demoBooking(code, email, name, time, today) { // a visitor booking with a fixed code; "today" moves it to today so the check-in works on the day of the presentation
+    let td = null;
+    for (let i = 1; i <= 7 && !td; i++) {
+      const slot = `${localYmd(new Date(Date.now() + i * day))} ${time}`;
+      try { td = await call('POST', '/testdrives', { body: { trim_id: trim('BYD Atto 3 Comfort'), slot_start: slot, contact: { name, email, phone: '+96170000000', consent_data: true } } }); } catch { /* closed day */ }
+    }
+    db.prepare('UPDATE test_drives SET code = ?, slot_start = COALESCE(?, slot_start) WHERE id = ?').run(code, today ? `${localYmd(new Date())} ${time}` : null, td.id);
+    return td;
+  }
+  const tdToday = await demoBooking('DEMO0001', 'demo.driver@example.com', 'Demo Driver', '11:00', true); // check-in, licence check and checklist (electric car: battery 80% or more)
+  await call('POST', `/testdrives/${tdToday.id}/license`, { token: c1, form: pdfForm() });
+  await demoBooking('DEMO0002', 'demo.manage@example.com', 'Demo Manage', '11:30', false); // My test drive: Find my booking, upload the licence, reschedule or cancel
+  await call('POST', '/tradein/estimate', { body: { segment: 'sedan', brand: 'Toyota', model: 'Corolla', year: 2018, mileage_km: 90000, condition: 'good', send_to_consultant: true, name: 'Layal Nasr', phone: '+96170555111', email: 'layal@example.com', consent_data: true, language: 'en' } }); // Trade-ins: waiting for an offer
+  const cust2 = await login('customer2@fsm.lb'); await call('POST', '/me/data-requests', { token: cust2, body: { type: 'export' } }); // administrator: Data requests (customer@fsm.lb stays free to request a copy live)
+  await sale({ consultantToken: c2, name: 'Demo Handover', email: 'handover@example.com', phone: '+96170600600', trimKey: 'BYD Dolphin Comfort', accessories: [1], deposit: 1000 }); // paid in full, inspection not started: Delivery, inspection and handover
+
   // spread the historical deals over the last months so reports show a trend
   const sh = db.prepare(`UPDATE deals SET created_at = strftime('%Y-%m-%dT%H:%M:%SZ', created_at, ?), updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', updated_at, ?) WHERE id = ?`);
   const tables = [['deal_history', 'deal_id', 'at'], ['quotations', 'deal_id', 'created_at'], ['quotations', 'deal_id', 'valid_until'], ['contracts', 'deal_id', 'created_at'], ['contracts', 'deal_id', 'signed_at'], ['payments', 'deal_id', 'created_at'], ['invoices', 'deal_id', 'created_at'], ['inspection_items', 'deal_id', 'checked_at'], ['handovers', 'deal_id', 'completed_at']];
