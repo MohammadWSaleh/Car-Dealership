@@ -1,7 +1,7 @@
 const express = require('express');
 const { parse } = require('csv-parse/sync');
 const clock = require('../clock');
-const { bad, conflict, notFound, required, round2, ymd } = require('../util');
+const { bad, conflict, notFound, required } = require('../util');
 
 // FR-INV-01, 02, 04, 06  (reservation rules FR-INV-03/05 live in services/core.js)
 const VIN_RE = /^[A-HJ-NPR-Z0-9]{11,17}$/i;
@@ -81,6 +81,7 @@ module.exports = function inventory(ctx) {
       if (type === 'prices') {
         const p = Number(row.price_usd);
         if (!Number.isFinite(p) || p <= 0) return reject('invalid_price');
+        if (req.query.force !== '1' && (p > trim.price_usd * 1.5 || p < trim.price_usd * 0.5)) return reject('price_change_over_50_percent'); // most likely a typo; re-upload with force=1 if intended
         db.transaction(() => {
           db.prepare('UPDATE trims SET price_usd = ? WHERE id = ?').run(p, trim.id);
           db.prepare('INSERT INTO price_history(trim_id,old_price,new_price,changed_by,changed_at) VALUES(?,?,?,?,?)').run(trim.id, trim.price_usd, p, req.user.id, clock.iso());

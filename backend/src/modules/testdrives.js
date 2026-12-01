@@ -1,6 +1,6 @@
 const express = require('express');
 const clock = require('../clock');
-const { bad, conflict, notFound, forbidden, required, isEmail, randomCode, ymd, slotStr, parseSlot, pad, dmy, round2 } = require('../util');
+const { bad, conflict, notFound, forbidden, required, isEmail, randomCode, ymd, parseSlot, pad, dmy } = require('../util');
 
 // FR-TD-01..05
 module.exports = function testdrives(ctx) {

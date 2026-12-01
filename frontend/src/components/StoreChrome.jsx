@@ -47,7 +47,7 @@ export function StoreHeader({ LangSwitch }) {
   return <header className="store-header">
     <div className="store-header-in">
       <Link to="/home" className="logo-link shrink-0" aria-label={t('brand.name')}><Logo tone="light" size={32} className="text-[15px]" /></Link>
-      <nav className="ms-8 hidden items-center gap-1 lg:flex" aria-label="Main">
+      <nav className="ms-8 hidden items-center gap-1 lg:flex" aria-label={t('a11y.main_nav')}>
         <Menu label={t('store.models')} active={pathname.startsWith('/cars')} wide>
           <div className="grid grid-cols-5 gap-2">{list.map((x) => <Link key={x.model} to={`/cars/${x.id}`} className="st-model"><img src={`/menu/${x.model.toLowerCase().replace(/[^a-z0-9]+/g, '')}.jpg`} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = photoFor(x); }} alt="" loading="lazy" /><span>BYD {x.model.toUpperCase()}</span></Link>)}</div>
           <div className="mt-3 border-t border-white/10 pt-3 text-end"><Link to="/cars" className="st-more">{t('store.all_models')} <span aria-hidden="true" className="rtl:rotate-180 inline-block">→</span></Link></div>
@@ -61,7 +61,7 @@ export function StoreHeader({ LangSwitch }) {
         <button type="button" className="st-burger lg:hidden" aria-expanded={open} aria-controls="store-menu" aria-label={open ? t('store.close') : t('store.menu')} onClick={() => setOpen(!open)}><span /><span /><span /></button></div>
     </div>
     {open && <div id="store-menu" className="store-drawer lg:hidden">
-      <nav aria-label="Mobile" className="flex flex-col">
+      <nav aria-label={t('a11y.mobile_nav')} className="flex flex-col">
         {[['models', t('store.models')], ['services', t('store.services')]].map(([k, label]) => <div key={k} className="border-b border-white/10">
           <button type="button" aria-expanded={acc === k} onClick={() => setAcc(acc === k ? '' : k)} className="flex w-full items-center justify-between py-4 text-start text-base font-semibold">{label}<span aria-hidden="true" className="text-xl leading-none">{acc === k ? '−' : '+'}</span></button>
           {acc === k && <ul className="pb-3 ps-3">{k === 'models' ? <>{list.map((x) => <li key={x.model}><Link to={`/cars/${x.id}`} className="block py-2 text-sm text-slate-300">BYD {x.model}</Link></li>)}<li><Link to="/cars" className="block py-2 text-sm text-slate-300">{t('store.all_models')}</Link></li></>

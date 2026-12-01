@@ -54,7 +54,7 @@ export default function Console() {
       <aside className="min-w-0 lg:sticky lg:top-[89px] lg:self-start">
         <div className="rounded-md bg-[#252728] p-3 text-white">
           <div className="mb-3 flex items-center gap-3 rounded-xl bg-white/5 p-3"><span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-400/20 text-sm font-bold text-sky-200 ring-1 ring-sky-300/30">{initials(user.name)}</span><div className="min-w-0"><div className="truncate text-sm font-semibold">{user.name}</div><div className="truncate text-xs text-slate-400">{t(`role.${user.role}`)}</div></div></div>
-          <nav className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:gap-0 lg:overflow-visible lg:pb-0" aria-label="Staff">
+          <nav className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:gap-0 lg:overflow-visible lg:pb-0" aria-label={t('a11y.staff_nav')}>
             {groups.map(([g, list], gi) => <div key={g} className="flex gap-1 lg:block">
               <div className={`hidden px-3 pb-1 text-xs font-semibold text-slate-400 lg:block ${gi ? 'pt-4' : 'pt-1'}`}>{t(`staff.${g}`)}</div>
               {list.map((n) => <NavLink key={n.key} to={`/staff/${n.to}`} end={n.end} className={link}><Icon name={n.key} className="shrink-0 opacity-80" />{t(`staff.${n.key}`)}</NavLink>)}</div>)}

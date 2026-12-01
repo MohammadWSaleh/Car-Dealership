@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth.jsx';
-import { Field, Input, Notice, useAction } from '../components/ui.jsx';
+import { Field, Input, useAction } from '../components/ui.jsx';
 import { Streaks } from '../components/Reveal.jsx';
 import { Logo } from '../components/Logo.jsx';
 import { LangSwitch } from '../components/Layout.jsx';

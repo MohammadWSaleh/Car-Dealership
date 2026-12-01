@@ -4,7 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 const calc = require('../services/calc');
 const clock = require('../clock');
-const { bad, notFound, required, parseJson, round2 } = require('../util');
+const { bad, conflict, notFound, required, parseJson, round2 } = require('../util');
 
 // FR-CAT-01..08
 const INCLUDES = {
@@ -12,10 +12,38 @@ const INCLUDES = {
   ar: { in: ['السيارة', 'رسوم الاستيراد', 'ضريبة القيمة المضافة'], out: ['رسوم التسجيل', 'التأمين', 'رسم الطابع على العقد', 'الإكسسوارات الاختيارية'] },
 };
 
+// Catalogue search box: every word must match the brand, model or trim name, or name a body or fuel type in English or
+// Arabic ("byd suv", "سيدان كهربائية", "elec" from 3 letters). % and _ typed by the visitor are matched literally.
+const KEYWORDS = [
+  ['fuel_type', ['electric'], ['electric', 'ev', 'bev', 'كهربائية', 'كهربائي', 'كهرباء']],
+  ['fuel_type', ['plug_in_hybrid'], ['phev', 'plug-in', 'plugin', 'قابلة']],
+  ['fuel_type', ['hybrid', 'plug_in_hybrid'], ['hybrid', 'هجينة', 'هجين']],
+  ['fuel_type', ['petrol'], ['petrol', 'gasoline', 'gas', 'بنزين']],
+  ['body_type', ['suv'], ['suv', 'crossover', '4x4', 'رباعي', 'جيب']],
+  ['body_type', ['sedan'], ['sedan', 'saloon', 'سيدان']],
+  ['body_type', ['hatchback'], ['hatchback', 'هاتشباك']],
+  ['body_type', ['pickup'], ['pickup', 'بيك']],
+  ['body_type', ['coupe'], ['coupe', 'كوبيه']],
+];
+function searchWhere(text) {
+  const words = String(text).slice(0, 80).toLowerCase().split(/\s+/).filter(Boolean).slice(0, 6);
+  const where = []; const args = [];
+  for (const w of words) {
+    const like = `%${w.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+    const names = "lower(brand) LIKE ? ESCAPE '\\' OR lower(model) LIKE ? ESCAPE '\\' OR lower(name) LIKE ? ESCAPE '\\'";
+    const kw = KEYWORDS.find(([, , list]) => list.some((k) => k === w || (w.length >= 3 && k.startsWith(w))));
+    if (kw) { where.push(`(${kw[0]} IN (${kw[1].map(() => '?').join(',')}) OR ${names})`); args.push(...kw[1], like, like, like); }
+    else { where.push(`(${names})`); args.push(like, like, like); }
+  }
+  return { where, args };
+}
+const SORTS = { default: 'brand, model, price_usd', price_asc: 'price_usd ASC', price_desc: 'price_usd DESC', range_desc: 'range_km IS NULL, range_km DESC, price_usd', newest: 'id DESC' };
+
 module.exports = function catalogue(ctx) {
   const { db, auth, audit, settings, core } = ctx;
   const r = express.Router();
   const SM = auth.requireRole('sales_manager');
+  const priceAlerts = () => (ctx.jobs.priceAlerts ? ctx.jobs.priceAlerts() : 0); // registered by modules/saved.js
 
   // Photos (UX): public, not personal data, so they are stored unencrypted under uploads/photos
   const photoDir = path.join(ctx.config ? ctx.config.uploadDir : require('../config').uploadDir, 'photos');
@@ -55,8 +83,8 @@ module.exports = function catalogue(ctx) {
     if (q.fuel_type) { const l = list(q.fuel_type); where.push(`fuel_type IN (${l.map(() => '?').join(',')})`); args.push(...l); }
     if (q.min_price !== undefined && q.min_price !== '') { if (isNaN(+q.min_price)) throw bad('invalid_price', 'min_price must be a number'); where.push('price_usd >= ?'); args.push(+q.min_price); }
     if (q.max_price !== undefined && q.max_price !== '') { if (isNaN(+q.max_price)) throw bad('invalid_price', 'max_price must be a number'); where.push('price_usd <= ?'); args.push(+q.max_price); }
-    if (q.q) { where.push('(brand LIKE ? OR model LIKE ? OR name LIKE ?)'); args.push(`%${q.q}%`, `%${q.q}%`, `%${q.q}%`); }
-    const order = q.sort === 'price_desc' ? 'price_usd DESC' : q.sort === 'price_asc' ? 'price_usd ASC' : 'brand, model, price_usd';
+    if (q.q) { const s = searchWhere(q.q); where.push(...s.where); args.push(...s.args); }
+    const order = SORTS[q.sort] || SORTS.default;
     const rows = db.prepare(`SELECT * FROM trims WHERE ${where.join(' AND ')} ORDER BY ${order}`).all(...args);
     res.json(rows.map((t) => serialize(t, q.lang)));
   });
@@ -194,11 +222,13 @@ module.exports = function catalogue(ctx) {
     const t = core.getTrim(req.params.id); if (!t) throw notFound('Trim');
     const price = Number((req.body || {}).price_usd);
     if (!Number.isFinite(price) || price <= 0) throw bad('invalid_price', 'Price must be a positive number');
+    if ((req.body || {}).confirm !== true && (price > t.price_usd * 1.5 || price < t.price_usd * 0.5)) throw conflict('price_change_needs_confirmation', 'This changes the price by more than 50%. Send confirm: true if that is intended.', { old: t.price_usd, new: price });
     db.transaction(() => {
       db.prepare('UPDATE trims SET price_usd = ? WHERE id = ?').run(price, t.id);
       db.prepare('INSERT INTO price_history(trim_id,old_price,new_price,changed_by,changed_at) VALUES(?,?,?,?,?)').run(t.id, t.price_usd, price, req.user.id, clock.iso());
       audit(req.user.id, 'price_change', 'trim', t.id, { old: t.price_usd, new: price }); // FR-ADM-04: "who changed this price?"
     })();
+    priceAlerts(); // customers who saved this car hear about a drop straight away
     res.json(serialize(core.getTrim(t.id)));
   });
   r.get('/catalogue/trims/:id/price-history', auth.staffOnly, (req, res) => {
@@ -214,11 +244,13 @@ module.exports = function catalogue(ctx) {
     const info = db.prepare(`INSERT INTO promotions(trim_id,title_en,title_ar,description_en,description_ar,promo_price_usd,starts_on,ends_on,active,created_by,created_at) VALUES(?,?,?,?,?,?,?,?,1,?,?)`)
       .run(b.trim_id || null, b.title_en, b.title_ar || null, b.description_en || null, b.description_ar || null, b.promo_price_usd ?? null, b.starts_on || null, b.ends_on || null, req.user.id, clock.iso());
     audit(req.user.id, 'promotion_publish', 'promotion', info.lastInsertRowid, b);
+    priceAlerts();
     res.status(201).json(db.prepare('SELECT * FROM promotions WHERE id = ?').get(info.lastInsertRowid));
   });
   r.delete('/catalogue/promotions/:id', SM, (req, res) => {
     db.prepare('UPDATE promotions SET active = 0 WHERE id = ?').run(req.params.id);
     audit(req.user.id, 'promotion_end', 'promotion', req.params.id);
+    priceAlerts(); // the price goes back up: remember it so only a new drop alerts
     res.json({ ok: true });
   });
   r.get('/catalogue/promotions-all', SM, (req, res) => res.json(db.prepare('SELECT * FROM promotions ORDER BY id DESC').all()));
