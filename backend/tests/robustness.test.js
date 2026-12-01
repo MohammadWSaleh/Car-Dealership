@@ -1,4 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
+import os from 'node:os';
+import path from 'node:path';
 const fs = require('fs');
 const { makeApp, staff } = require('./helpers');
 let t, S, routes;
@@ -60,7 +62,7 @@ describe('no endpoint ever answers 5xx or leaks internals, for any role and any 
         else if (/SQLITE_|\bat .*\.js:\d+|node_modules|TypeError|ReferenceError/.test(text)) bad.push({ r: `${r.method} ${r.path}`, w, why: 'leak', msg: text.slice(0, 160) });
       }
     }
-    fs.writeFileSync('/tmp/sweep.json', JSON.stringify({ calls, bad }, null, 1));
+    fs.writeFileSync(path.join(os.tmpdir(), 'sweep.json'), JSON.stringify({ calls, bad }, null, 1));
     expect(bad.slice(0, 15)).toEqual([]);
   }, 600000);
 });
