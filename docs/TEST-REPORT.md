@@ -1,16 +1,16 @@
 # Test report — Full Stack Motors (Phase IV)
 
-Test session date: 22/11/2026. Three levels were run on the complete system. All results below come from the runs described under "How to reproduce".
+Test sessions: 22/11/2026 (first full run) and final verification on 01/12/2026 on the merged `main` branch (section 8). Three levels were run on the complete system. All results below come from the runs described under "How to reproduce".
 
 ## 1. Result at a glance
 
 | Level | What is tested | Tool | Tests | Result |
 |---|---|---|---|---|
-| **Unit** | Pure logic and services in isolation: instalment, running cost, VAT split, stamp duty, EV rules, validators, date/clock, settings validation, password hashing, token lifetimes, notification templates (EN/AR), document encryption, PDF receipt; frontend helpers (money, dates, API client, i18n) | Vitest | 67 backend + 19 frontend | **all pass** |
-| **Component** | Each backend module through its API with the real database (accounts, catalogue, test drives, assistant, EV, deals, payments, inventory, delivery, Owners Circle, admin, reports, platform); each React component/page with mocked API | Vitest, supertest, Testing Library | 96 backend + 34 frontend | **all pass** |
-| **System** | The whole product running as a separate server process with its own SQLite file: (a) the 126 module tests re-run over real HTTP against that process; (b) 75 black-box checks: real browser journeys, TLS, security, load, backup/restore, responsive layout, other browser engines | Vitest over HTTP; Playwright (Chromium, Firefox, WebKit) | 126 + 75 | **all pass** |
+| **Unit** | Pure logic and services in isolation: instalment, running cost, VAT split, stamp duty, EV rules, validators, date/clock, settings validation, password hashing, token lifetimes, notification templates (EN/AR), document encryption, PDF receipt; frontend helpers (money, dates, API client, i18n) | Vitest | 67 backend + 32 frontend | **all pass** |
+| **Component** | Each backend module through its API with the real database (accounts, catalogue, test drives, assistant, EV, deals, payments, inventory, delivery, Owners Circle, admin, reports, platform); each React component/page with mocked API | Vitest, supertest, Testing Library | 147 backend + 68 frontend | **all pass** |
+| **System** | The whole product running as a separate server process with its own SQLite file: (a) the module tests re-run over real HTTP against that process; (b) 75 black-box checks: real browser journeys, TLS, security, load, backup/restore, responsive layout, other browser engines | Vitest over HTTP; Playwright (Chromium, Firefox, WebKit) | 146 + 75 | **all pass** (1 rate-limit test skipped over HTTP, covered in-process) |
 
-Totals: 194 backend tests + 86 frontend tests + 126 over-HTTP re-runs + 75 system checks. Translation check: 886 English = 886 Arabic.
+Totals (final, 01/12/2026): 214 backend tests + 100 frontend tests (314 in all) + 146 over-HTTP re-runs (1 skipped) + 75 system checks. Translation check: 933 English = 933 Arabic.
 
 **Coverage of the SRS: all 85 requirements (70 functional, 15 non-functional) are exercised by at least one automated test; see section 3.** Four non-functional requirements also need a human measurement (section 5).
 
@@ -199,7 +199,7 @@ Re-tested after the redesign: 186/186 backend, 81/81 frontend, 76/76 system (inc
 All 34 screens (public, sign-in, customer account, every staff page) were screenshotted before and after. Fixed: one dark header and footer on every page (the light pages used to switch to a white header), one segmented tab control (catalogue admin, inventory, deals view, account), one page-title style (the trade-in page used italic capitals), one button shape, dropdown arrows that repeated in the dark theme, header wrapping in Arabic (the full menu now starts at laptop width, a menu button below it), and an unhandled error when the browser refused the "Copy" button for the referral link (the link is now selected for manual copy instead).
 Re-tested: 81/81 frontend, 76/76 system (accessibility scan included), repeat button crawl of the public site, the owner account and the manager (about 750 clicks, no errors).
 
-## 4. System checks (76)
+## 4. System checks (75)
 
 | ID | Check | Result |
 |---|---|---|
@@ -279,9 +279,9 @@ Performance (NFR-PERF-01): see the SYS-PERF rows; the load test is `npm run load
 ## 7. How to reproduce
 
 ```
-cd backend  && npm test                  # unit + component (163)
-cd backend  && npm run test:system       # same module tests over HTTP against a live server per file (96)
-cd frontend && npm test                  # frontend unit + component (53)
+cd backend  && npm test                  # unit + component (214)
+cd backend  && npm run test:system       # same module tests over HTTP against a live server per file (146 pass, 1 skipped)
+cd frontend && npm test                  # frontend unit + component (100)
 cd frontend && node scripts/check-i18n.mjs && npm run build
 python3 system-tests/crawl_all_buttons.py BASE EMAIL LABEL PATHS   # click-everything crawler (see batch 6)
 python3 system-tests/journey_scenario.py   # connected business journey against a running server (BASE env var)
@@ -321,3 +321,13 @@ python3 system-tests/system_suite.py     # 75 black-box checks (needs: pip insta
 - The notification template test now also covers `price_drop` in English and Arabic.
 - `check-i18n.mjs` now also fails when a page or component hard-codes English in `aria-label`, `placeholder`, `title` or `alt`.
 - Results: GitHub CI (Node 22, Ubuntu) on 30/11/2026: backend 197/197 passed (including the robustness sweep), frontend 100/100 passed, translation check passed (EN = AR, no hard-coded English labels), production build OK.
+
+## 8. Final verification on the merged `main` branch (01/12/2026)
+Run on commit `9e46fc1` (all pull requests #11-#38 merged) with a fresh database, Node 22.
+- Backend: 214/214 passed (67 unit in `tests/unit`, 147 module tests).
+- Frontend: 100/100 passed (32 unit, 68 component).
+- Over real HTTP against a separate server process: 146 passed, 1 skipped (the rate-limit test, covered in-process).
+- System suite: 75/75 (Chromium, Firefox, WebKit; accessibility scan, security, load, backup and restore, responsive layout).
+- Translation check: 933 English keys = 933 Arabic keys; no hard-coded English labels; production build succeeds.
+- GitHub Actions: the CI check is green on `main` and on every merged pull request.
+Closes issue #7 (full re-test and update of this report).
