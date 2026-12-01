@@ -1,6 +1,30 @@
 # Full Stack Motors — Car Dealership System
 
-*One stack. One price. Your car.* — CSC490 Software Engineering project (Phase IV: implementation).
+[![CI](https://github.com/MohammadWSaleh/Car-Dealership/actions/workflows/ci.yml/badge.svg)](https://github.com/MohammadWSaleh/Car-Dealership/actions/workflows/ci.yml)
+
+*Full Specs. Full Style. Full Stack.* — CSC490 Software Engineering project (Phase IV: implementation), instructor Dr. Ramzi A. Haraty.
+
+**Repository:** https://github.com/MohammadWSaleh/Car-Dealership
+
+## Team
+
+| Member | Student ID | Main responsibility |
+|---|---|---|
+| Mohammad Wajih Mohammad Saleh | 202302931 | Platform and sales flow: accounts, deals, payments, admin, security, backups |
+| Badih El Halabi | 202103517 | Catalogue and customer web: catalogue, comparison, calculators, public site, Arabic/RTL |
+| Mustafa Kassem Hammoud | 202308271 | Test drives, chat assistant, EV readiness check |
+| Mariam Abadi | 202301173 | Inventory and delivery: stock, CSV import, waiting list, inspection, handover |
+| Ali El Hajj | 202401030 | Owners Circle, notifications, reports, testing and load test |
+
+Details and requirement IDs per member: [`docs/TEAM-PLAN.md`](docs/TEAM-PLAN.md).
+
+## Screenshots
+
+| Catalogue with monthly-budget slider | Car page |
+|---|---|
+| ![Catalogue](docs/screenshots/catalogue.png) | ![Car page](docs/screenshots/car-detail.png) |
+| **Arabic (right-to-left)** | **Staff console (sales manager)** |
+| ![Arabic home page](docs/screenshots/home-arabic.png) | ![Staff dashboard](docs/screenshots/staff-dashboard.png) |
 
 A web platform for a new-car dealership in Lebanon: fixed non-negotiable USD prices (with LBP equivalent), live availability, test-drive booking, deposits and contracts, delivery workflow, Owners Circle loyalty programme. Arabic (right-to-left) and English. All **70 functional** and **15 non-functional** requirements of the Phase III SRS are implemented — see `docs/TRACEABILITY.md`.
 
@@ -18,20 +42,25 @@ Browser ──HTTPS──> (Caddy, optional) ──> Node 22 + Express 5  ──
 |---|---|
 | Backend | Node 22, Express 5, better-sqlite3, JWT, bcryptjs, PDFKit, helmet |
 | Frontend | React 18, Vite, React Router, TanStack Query, i18next, Tailwind CSS, Recharts |
-| Tests | Vitest + Supertest (backend, 194 tests), Vitest + Testing Library (frontend, 86 tests), Playwright (system suite) |
+| Tests | Vitest + Supertest (backend, 214 tests), Vitest + Testing Library (frontend, 100 tests), Playwright (system suite) |
 
 Backend modules (`backend/src/modules`): accounts, catalogue, saved, testdrives, assistant, ev, deals, payments, inventory, delivery, ownerscircle, reports, admin. Business rules shared by modules live in `services/core.js`.
 
 ## Run it
 
-Requirements: Node 22 or newer.
+Requirements: **Node 22 or newer** and Git. Nothing else to install (the database is a file).
+
+```bash
+git clone https://github.com/MohammadWSaleh/Car-Dealership.git
+cd REPO
+```
 
 ```bash
 cd frontend && npm install && npm run build      # builds the web app into frontend/dist
 cd ../backend && npm install && npm start        # http://localhost:3000
 ```
 
-The first start creates `backend/data/fsm.db` and fills it with demo data (15 car trims, stock, promotion, accessories, ten accounts and sales scenarios at every stage). Reset with `npm run seed -- --reset`.
+The first start creates `backend/data/fsm.db` and fills it with demo data (20 car trims — the storefront shows the 7 BYD trims, other brands stay for trade-in and EV comparisons — stock, promotion, accessories, ten accounts and sales scenarios at every stage). Reset with `npm run seed -- --reset`.
 
 Development with hot reload: run `npm run dev` in `backend` (port 3000) and `npm run dev` in `frontend` (port 5173, proxies `/api`).
 
@@ -50,7 +79,7 @@ Development with hot reload: run `npm run dev` in `backend` (port 3000) and `npm
 ### Tests and checks
 
 ```bash
-cd backend  && npm test             # 194 tests; names start with the requirement ID, e.g. npm test -- -t "FR-PAY-04"
+cd backend  && npm test             # 214 tests; names start with the requirement ID, e.g. npm test -- -t "FR-PAY-04"
 cd backend  && npm run loadtest     # NFR-PERF-01: 50 users, p95 under 3 s (starts its own server; or set `BASE_URL` to test a running one)
 cd frontend && npm test             # formats, language switch, translated status badges
 cd frontend && node scripts/check-i18n.mjs   # every text key exists in English and Arabic
@@ -89,7 +118,7 @@ A backup runs every day (SQLite online backup, 14 kept) and on demand under **Ba
 ```
 backend/src/modules/   one file per SRS module (routes + rules)
 backend/src/services/  auth, core business rules, PDFs, notifications, settings, backup
-backend/tests/         194 tests named by requirement ID
+backend/tests/         214 tests named by requirement ID
 frontend/src/pages/    public site and customer portal
 frontend/src/staff/    staff console (role-based menu)
 docs/                  traceability matrix, demo script, manual checks, team plan
@@ -107,6 +136,14 @@ docs/                  traceability matrix, demo script, manual checks, team pla
 
 ## Test levels
 `npm test` (backend: unit + component), `npm run test:system` (the module tests over real HTTP against a live server), `npm test` in `frontend`, and `python3 system-tests/system_suite.py` (75 black-box browser/security/load/TLS/backup checks). Results and requirement coverage: `docs/TEST-REPORT.md`.
+
+## Project management (GitHub + OpenProject)
+
+- **Issues and milestones:** features, bugs and milestones (M1 Core system, M2 Demo features, M3 Testing and report, M4 Presentation) are GitHub Issues, created with `scripts/create-github-issues.sh`, and shown on a GitHub Projects board (New → In progress → In review → Tested → Done).
+- **Branches and pull requests:** one branch per task (`feature/<module>-<short-name>`), merged into `main` through a pull request reviewed by another member. Commit messages start with the requirement ID.
+- **OpenProject:** planning, task assignment per member and progress tracking. Exported reports are in [`docs/openproject/`](docs/openproject/).
+- **Process:** incremental, four sprints — 1) database, accounts, catalogue; 2) deals, payments, test drives; 3) inventory, delivery, loyalty, reports; 4) tests, polish, presentation.
+
 
 ## Team and contributing
 
