@@ -221,18 +221,25 @@ module.exports = function deals(ctx) {
     res.json(db.prepare(`SELECT e.*, d.contact_name, u.name requested_by_name FROM exceptions e JOIN deals d ON d.id = e.deal_id LEFT JOIN users u ON u.id = e.requested_by
       ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY e.id DESC`).all(...args));
   });
+  // the bell: everything waiting for the Sales Manager (price exceptions and large refunds)
+  r.get('/approvals/pending', auth.requireRole('sales_manager'), (req, res) => {
+    const exceptions = db.prepare(`SELECT e.id, e.deal_id, e.description, e.price_usd, e.created_at, d.contact_name, u.name requested_by_name FROM exceptions e JOIN deals d ON d.id = e.deal_id LEFT JOIN users u ON u.id = e.requested_by WHERE e.status = 'pending' ORDER BY e.id DESC`).all();
+    const refunds = db.prepare(`SELECT p.id, p.deal_id, p.amount, p.currency, p.amount_usd, p.reason, p.created_at, d.contact_name, u.name requested_by_name FROM payments p JOIN deals d ON d.id = p.deal_id LEFT JOIN users u ON u.id = p.received_by WHERE p.kind = 'refund' AND p.status = 'pending_approval' ORDER BY p.id DESC`).all();
+    res.json({ total: exceptions.length + refunds.length, exceptions, refunds });
+  });
   r.post('/exceptions/:id/decide', auth.requireRole('sales_manager'), (req, res) => {
     const e = db.prepare('SELECT * FROM exceptions WHERE id = ?').get(req.params.id); if (!e) throw notFound('Exception');
     const { decision, reason } = req.body || {};
     if (!['approved', 'rejected'].includes(decision)) throw bad('invalid_decision', 'Decision must be approved or rejected');
-    if (!String(reason || '').trim()) throw bad('reason_required', 'A reason is required'); // the decision and its reason are recorded
+    if (decision === 'rejected' && !String(reason || '').trim()) throw bad('reason_required', 'A reason is required when a request is rejected'); // approving needs no reason
     if (e.status !== 'pending') throw conflict('already_decided', 'This request was already decided');
+    const why = decision === 'rejected' ? String(reason).trim() : null;
     db.transaction(() => {
-      db.prepare('UPDATE exceptions SET status = ?, decided_by = ?, decision_reason = ?, decided_at = ? WHERE id = ?').run(decision, req.user.id, reason, clock.iso(), e.id);
+      db.prepare('UPDATE exceptions SET status = ?, decided_by = ?, decision_reason = ?, decided_at = ? WHERE id = ?').run(decision, req.user.id, why, clock.iso(), e.id);
       db.prepare('UPDATE quotation_items SET status = ? WHERE exception_id = ?').run(decision, e.id);
-      audit(req.user.id, `exception_${decision}`, 'exception', e.id, { reason, deal: e.deal_id });
+      audit(req.user.id, `exception_${decision}`, 'exception', e.id, { reason: why, deal: e.deal_id });
     })();
-    if (e.requested_by) notify.send({ userId: e.requested_by, template: 'exception_decided', params: { description: e.description, status: decision, reason } });
+    if (e.requested_by) notify.send({ userId: e.requested_by, template: 'exception_decided', params: { description: e.description, status: decision, reason: why } });
     res.json(db.prepare('SELECT * FROM exceptions WHERE id = ?').get(e.id));
   });
 

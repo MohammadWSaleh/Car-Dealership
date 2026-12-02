@@ -87,8 +87,11 @@ describe('Leads and pipeline (FR-DEAL)', () => {
     const list = (await S.mgr.get('/exceptions?status=pending')).body.filter((e) => e.deal_id === x.id); expect(list.length).toBe(1);
     expect((await S.c1.post('/payments', { deal_id: x.id, kind: 'deposit', amount: 500, currency: 'USD', method: 'cash' })).status).toBe(409);
     expect((await S.c1.post(`/exceptions/${list[0].id}/decide`, { decision: 'approved', reason: 'ok' })).status).toBe(403);
-    expect((await S.mgr.post(`/exceptions/${list[0].id}/decide`, { decision: 'approved' })).status).toBe(400); // reason required
-    expect((await S.mgr.post(`/exceptions/${list[0].id}/decide`, { decision: 'approved', reason: 'Good customer' })).status).toBe(200);
+    expect((await S.mgr.post(`/exceptions/${list[0].id}/decide`, { decision: 'rejected' })).status).toBe(400); // rejecting needs a reason
+    const pending = await S.mgr.get('/approvals/pending'); expect(pending.status).toBe(200); expect(pending.body.exceptions.some((x) => x.id === list[0].id)).toBe(true); expect(pending.body.total).toBeGreaterThan(0);
+    expect((await S.c1.get('/approvals/pending')).status).toBe(403); // only approvers
+    const okd = await S.mgr.post(`/exceptions/${list[0].id}/decide`, { decision: 'approved' }); // approving needs no reason
+    expect(okd.status).toBe(200); expect(okd.body.decision_reason).toBeNull();
     const q = (await S.c1.get(`/deals/${x.id}/quotation`)).body; expect(q.total_usd).toBeGreaterThan(x.quotation.total_usd);
     expect((await S.c1.post('/payments', { deal_id: x.id, kind: 'deposit', amount: 500, currency: 'USD', method: 'cash' })).status).toBe(201);
   });
@@ -162,6 +165,7 @@ describe('Payments (FR-PAY)', () => {
     expect((await S.c1.post(`/payments/${pid}/refund`, { amount: 100, reason: 'x' })).status).toBe(403);
     const rf = await S.acc.post(`/payments/${pid}/refund`, { amount: 400, reason: 'Customer request' }); expect(rf.status).toBe(201); expect(rf.body.status).toBe('pending_approval');
     expect((await S.acc.post(`/payments/${rf.body.id}/approve`, {})).status).toBe(403);
+    expect((await S.mgr.get('/approvals/pending')).body.refunds.some((x) => x.id === rf.body.id)).toBe(true); // shows in the bell
     expect((await S.mgr.post(`/payments/${rf.body.id}/approve`, {})).body.status).toBe('completed');
     expect((await S.acc.post(`/payments/${pid}/refund`, { amount: 700, reason: 'again' })).status).toBe(409); // only 600 left
     expect((await S.mgr.get(`/deals/${x.id}`)).body.financials.paid_usd).toBe(600);
@@ -175,7 +179,9 @@ describe('Payments (FR-PAY)', () => {
   it('FR-PAY-04 manager can reject a refund', async () => {
     const x = await D({ upTo: 'reserved', deposit: 800 });
     const rf = await S.acc.post(`/payments/${x.deposit.payment.id}/refund`, { reason: 'Test' });
-    expect((await S.mgr.post(`/payments/${rf.body.id}/approve`, { approve: false, reason: 'No' })).body.status).toBe('rejected');
+    expect((await S.mgr.post(`/payments/${rf.body.id}/approve`, { approve: false })).status).toBe(400); // rejecting a refund needs a reason
+    const rej = await S.mgr.post(`/payments/${rf.body.id}/approve`, { approve: false, reason: 'No' });
+    expect(rej.body.status).toBe('rejected'); expect(rej.body.decision_reason).toBe('No');
   });
   it('FR-PAY-06 loan request lifecycle with partner bank; summary PDF', async () => {
     const x = await D({ upTo: 'quoted' });

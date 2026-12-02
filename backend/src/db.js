@@ -163,6 +163,8 @@ function openDb(file) {
   db.exec(SCHEMA);
   // databases created before F5 lack the check-in column
   if (!db.prepare('PRAGMA table_info(test_drives)').all().some((c) => c.name === 'checked_in_at')) db.exec('ALTER TABLE test_drives ADD COLUMN checked_in_at TEXT');
+  // refunds: why the Sales Manager rejected one
+  if (!db.prepare('PRAGMA table_info(payments)').all().some((c) => c.name === 'decision_reason')) db.exec('ALTER TABLE payments ADD COLUMN decision_reason TEXT');
   // token_version: raising it signs the user out everywhere (password change / reset). must_change_password: temporary password issued by the showroom.
   const userCols = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
   if (!userCols.includes('token_version')) db.exec('ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0');
