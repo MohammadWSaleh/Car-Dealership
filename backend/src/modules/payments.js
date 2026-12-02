@@ -20,7 +20,7 @@ module.exports = function payments(ctx) {
     return true;
   };
   const publicPayment = (p) => ({ id: p.id, deal_id: p.deal_id, kind: p.kind, amount: p.amount, currency: p.currency, exchange_rate: p.exchange_rate, amount_usd: p.amount_usd,
-    method: p.method, reference: p.reference, receipt_number: p.receipt_number, status: p.status, reason: p.reason, linked_payment_id: p.linked_payment_id, created_at: p.created_at });
+    method: p.method, reference: p.reference, receipt_number: p.receipt_number, status: p.status, reason: p.reason, decision_reason: p.decision_reason || null, linked_payment_id: p.linked_payment_id, created_at: p.created_at });
 
   // Records a deposit or payment. Shared with the Owners Circle credit (method owner_credit, no staff member).
   function recordPayment(dealId, input, staffUser) {
@@ -127,8 +127,10 @@ module.exports = function payments(ctx) {
     const p = getPayment(req.params.id); const b = req.body || {};
     if (p.kind !== 'refund' || p.status !== 'pending_approval') throw conflict('not_pending', 'This refund is not waiting for approval');
     if (b.approve === false) {
-      db.prepare("UPDATE payments SET status = 'rejected', approved_by = ? WHERE id = ?").run(req.user.id, p.id);
-      audit(req.user.id, 'refund_rejected', 'payment', p.id, { reason: b.reason });
+      const why = String(b.reason || '').trim(); if (!why) throw bad('reason_required', 'A reason is required when a refund is rejected'); // approving needs no reason
+      db.prepare("UPDATE payments SET status = 'rejected', approved_by = ?, decision_reason = ? WHERE id = ?").run(req.user.id, why, p.id);
+      audit(req.user.id, 'refund_rejected', 'payment', p.id, { reason: why });
+      if (p.received_by) notify.send({ userId: p.received_by, template: 'refund_decided', params: { amount: p.amount.toLocaleString('en-US'), currency: p.currency, status: 'rejected', reason: why } });
       return res.json(publicPayment(getPayment(p.id)));
     }
     db.transaction(() => {
@@ -143,6 +145,7 @@ module.exports = function payments(ctx) {
     })();
     const d = core.getDeal(p.deal_id); const done = getPayment(p.id);
     notify.send({ ...core.dealRecipient(d), template: 'refund_issued', params: { number: done.receipt_number, amount_usd: done.amount_usd, car: carName(d), reason: done.reason }, attachmentUrl: `/api/payments/${done.id}/receipt.pdf` });
+    if (p.received_by) notify.send({ userId: p.received_by, template: 'refund_decided', params: { amount: p.amount.toLocaleString('en-US'), currency: p.currency, status: 'approved' } });
     res.json(publicPayment(done));
   });
 

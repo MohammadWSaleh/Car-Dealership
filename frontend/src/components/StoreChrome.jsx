@@ -9,6 +9,7 @@ import { Logo } from './Logo.jsx';
 import Dropdown from './Dropdown.jsx';
 import { photoFor } from './CarImage.jsx';
 import { isStaff } from '../utils.js';
+import ApprovalBell from './ApprovalBell.jsx';
 
 // One entry per model (the cheapest trim opens first), in the order BYD shows them.
 const ORDER = ['Atto 3', 'Tang', 'Han', 'Dolphin', 'Seal'];
@@ -57,7 +58,7 @@ export function StoreHeader({ LangSwitch }) {
         </Menu>
         {plain.map(([to, label]) => <NavLink key={to} to={to} className={link}>{label}</NavLink>)}
       </nav>
-      <div className="ms-auto flex items-center gap-2"><div className="hidden items-center gap-2 lg:flex"><LangSwitch />{account}</div>
+      <div className="ms-auto flex items-center gap-2"><ApprovalBell /><div className="hidden items-center gap-2 lg:flex"><LangSwitch />{account}</div>
         <button type="button" className="st-burger lg:hidden" aria-expanded={open} aria-controls="store-menu" aria-label={open ? t('store.close') : t('store.menu')} onClick={() => setOpen(!open)}><span /><span /><span /></button></div>
     </div>
     {open && <div id="store-menu" className="store-drawer lg:hidden">

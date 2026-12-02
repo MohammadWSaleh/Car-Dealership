@@ -80,9 +80,13 @@ const T = {
     en: (p) => ({ subject: `Price drop: ${p.car}`, body: `Good news: the ${p.car} you saved is now ${usd(p.new_price)} instead of ${usd(p.old_price)} (${usd(p.saving)} less). Ask for a quotation to lock this price for ${p.lock_days} days.` }),
     ar: (p) => ({ subject: `انخفاض السعر: ${p.car}`, body: `خبر سار: سعر ${p.car} الذي حفظته أصبح ${usd(p.new_price)} بدلاً من ${usd(p.old_price)} (أقل بـ ${usd(p.saving)}). اطلب عرض سعر لتثبيت هذا السعر لمدة ${p.lock_days} أيام.` }),
   },
+  refund_decided: {
+    en: (p) => ({ subject: 'Refund request decided', body: `Your refund request of ${p.amount} ${p.currency} was ${p.status}.${p.reason ? ` Reason: ${p.reason}` : ''}` }),
+    ar: (p) => ({ subject: 'تم البت في طلب الاسترداد', body: `طلب الاسترداد بقيمة ${p.amount} ${p.currency} ${p.status}.${p.reason ? ` السبب: ${p.reason}` : ''}` }),
+  },
   exception_decided: {
-    en: (p) => ({ subject: 'Exception request decided', body: `Your exception request "${p.description}" was ${p.status}. ${p.reason || ''}` }),
-    ar: (p) => ({ subject: 'تم البت في طلب الاستثناء', body: `طلب الاستثناء "${p.description}" ${p.status}. ${p.reason || ''}` }),
+    en: (p) => ({ subject: 'Exception request decided', body: `Your exception request "${p.description}" was ${p.status}.${p.reason ? ` Reason: ${p.reason}` : ''}` }),
+    ar: (p) => ({ subject: 'تم البت في طلب الاستثناء', body: `طلب الاستثناء "${p.description}" ${p.status}.${p.reason ? ` السبب: ${p.reason}` : ''}` }),
   },
 };
 

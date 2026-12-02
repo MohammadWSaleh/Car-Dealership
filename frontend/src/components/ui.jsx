@@ -75,7 +75,7 @@ export function Table({ cols, rows, empty, onRow, searchable }) {
   const none = view.length === 0 && <p className="py-6 text-center text-sm text-slate-500">{t('common.no_match')}</p>;
   if (narrow) { // phones: one card per row, first column is the title
     return <div className="tbl-wrap">{search}<ul className="divide-y divide-slate-100">{view.map((r, i) => (
-      <li key={r.id ?? i} className={cx('space-y-1 p-3', onRow && 'cursor-pointer active:bg-slate-50')} onClick={onRow ? () => onRow(r) : undefined}>
+      <li key={r.id ?? i} className={cx('space-y-1 p-3', 'tbl-card', onRow && 'cursor-pointer')} onClick={onRow ? () => onRow(r) : undefined}>
         {cols.map((c, ci) => { const v = c.render ? c.render(r) : r[c.key]; return ci === 0 ? <div key={ci} className="font-semibold">{v}</div> : (c.label || textOf(v)) ? <div key={ci} className="flex justify-between gap-3 text-sm"><span className="text-slate-500">{c.label}</span><span className="text-end">{v}</span></div> : null; })}
       </li>))}</ul>{none}</div>;
   }
@@ -84,7 +84,7 @@ export function Table({ cols, rows, empty, onRow, searchable }) {
       <thead className="tbl-head sticky top-0 z-10"><tr>{cols.map((c, i) => <th key={c.key || c.label || i} className="th" aria-sort={sort?.i === i ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}>
         {canSort(c) ? <button type="button" className="group inline-flex items-center gap-1 rounded font-inherit hover:text-slate-900" onClick={() => toggle(i)}>{c.label}<span aria-hidden="true" className={cx('text-[10px] transition', sort?.i === i ? 'text-brand-600' : 'text-slate-400 group-hover:text-slate-600')}>{sort?.i === i ? (sort.dir === 1 ? '▲' : '▼') : '↕'}</span></button> : c.label}</th>)}</tr></thead>
       <tbody className="divide-y divide-slate-100 bg-white">{view.map((r, i) => (
-        <tr key={r.id ?? i} className={cx('tbl-row', onRow ? 'tbl-row-click' : 'hover:bg-slate-50/70')} onClick={onRow ? () => onRow(r) : undefined}>{cols.map((c, ci) => <td key={c.key || c.label || ci} className={cx('td', ci === 0 && 'font-medium text-slate-900')}>{c.render ? c.render(r) : r[c.key]}</td>)}</tr>))}
+        <tr key={r.id ?? i} className={cx('tbl-row', onRow ? 'tbl-row-click' : '')} onClick={onRow ? () => onRow(r) : undefined}>{cols.map((c, ci) => <td key={c.key || c.label || ci} className={cx('td', ci === 0 && 'font-medium text-slate-900')}>{c.render ? c.render(r) : r[c.key]}</td>)}</tr>))}
       </tbody></table></div>{none}</div>
   );
 }
@@ -104,6 +104,17 @@ export function useAction() {
   const toast = useToast(); const [busy, setBusy] = useState(false);
   const run = async (fn, okMsg) => { setBusy(true); try { const r = await fn(); if (okMsg) toast(okMsg); return r; } catch (e) { toast(errMsg(e), 'err'); return undefined; } finally { setBusy(false); } };
   return [run, busy];
+}
+// Approve is one click and needs no reason; Reject opens a small dialog where a reason is required (onReject returns true on success)
+export function ApprovalActions({ onApprove, onReject, busy }) {
+  const { t } = useTranslation(); const [open, setOpen] = useState(false); const [reason, setReason] = useState('');
+  const close = useCallback(() => setOpen(false), []);
+  return <>
+    <div className="flex flex-wrap gap-1.5"><button type="button" className="btn-primary btn-sm" disabled={busy} onClick={onApprove}>{t('common.approve')}</button><button type="button" className="btn-danger btn-sm" disabled={busy} onClick={() => { setReason(''); setOpen(true); }}>{t('common.reject')}</button></div>
+    {open && <Modal title={t('common.reject')} onClose={close}><form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); if (await onReject(reason.trim())) setOpen(false); }}>
+      <Field label={t('deal.reject_reason')}><Textarea required autoFocus value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
+      <button className="btn-danger" disabled={busy || !reason.trim()}>{t('common.reject')}</button></form></Modal>}
+  </>;
 }
 export const PageTitle = ({ children, actions, sub }) => <div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><h1 className="page-title">{children}</h1>{sub && <p className="mt-1 text-sm text-slate-500">{sub}</p>}</div><div className="flex flex-wrap gap-2">{actions}</div></div>;
 export const Stat = ({ label, value, sub, tone }) => <div className="card relative overflow-hidden !p-4"><span aria-hidden="true" className={cx('kpi-bar absolute inset-x-4 top-0', { green: 'bg-emerald-500', blue: 'bg-sky-500', amber: 'bg-amber-500', violet: 'bg-violet-500', slate: 'bg-slate-300' }[tone] || 'bg-brand-500')} /><div className="text-xs font-semibold text-slate-500">{label}</div><div className="mt-1 text-3xl font-bold tracking-tight tabular-nums text-slate-900">{value}</div>{sub && <div className="mt-0.5 text-xs text-slate-500">{sub}</div>}</div>;
